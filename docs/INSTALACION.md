@@ -41,11 +41,34 @@ Falta el formulario, que solo se puede crear desde Apps Script (unos 5 minutos):
 4. Andá a **Settings → Pages**, en **Branch** elegí `main` y `/ (root)`, y tocá **Save**.
 5. En 1 o 2 minutos el sitio queda en `https://espaciobaume.github.io/red-de-profesionales/`.
 
-## Mientras no haya panel del administrador
+## Actualizar la API cuando cambia `Api.gs`
 
-Para probar con un profesional real, en **RDP · Red**:
+1. En el proyecto **RDP · API**, abrí `Api.gs`, borrá todo, pegá la versión nueva y tocá **Guardar**.
+2. Tocá **Implementar → Gestionar implementaciones**, después el **lápiz** (editar).
+3. En **Versión**, elegí **Nueva versión** y tocá **Implementar**.
 
-- En **Profesionales**, poné `Validado` en `validacion_estado` (después de chequear la matrícula en sisa.msal.gov.ar).
-- En **Profesional_Hospital**, cambiá `Pendiente` por `Activo`.
-- En **Disponibilidad**, cambiá `No` por `Sí` en `tiene_lugar`.
-- En **Hospitales**, completá `mail_admin` con el mail de quien administra la red.
+La dirección `/exec` no cambia, así que el sitio no hay que tocarlo.
+
+## Validación de matrícula (MVP)
+
+Cada alta le llega por mail al administrador del hospital (`mail_admin` en **Hospitales**) con el DNI, la matrícula y la provincia, un botón al buscador del Ministerio (solapa REFEPS) y dos botones:
+
+- **Validado**: guarda la fecha, el método y quién validó. Después ofrece **Sí, aprobar**, que activa al profesional en ese hospital y le manda la bienvenida.
+- **No coincide**: le avisa al profesional qué revisar, con un botón para corregir su formulario. Si lo corrige, llega un mail nuevo para verificar.
+
+Nadie aparece para los pacientes hasta que su matrícula está validada y su alta, aprobada.
+
+### Captura de la Matrícula Digital (pregunta agregada a mano)
+
+Google no deja crear preguntas para subir archivos desde código, así que esta va a mano:
+
+1. Abrí el formulario en modo edición y tocá **+** (Agregar pregunta).
+2. Título exacto: `Captura de tu Matrícula Digital (opcional)`
+3. Tipo: **Subir archivos**. Aceptá el aviso.
+4. Activá **Permitir solo tipos de archivo específicos** y marcá **Imagen** y **PDF**. Cantidad máxima: **1**. Tamaño máximo: **10 MB**.
+5. Descripción: `Si tenés la app Mi Argentina, entrá en Salud → Matrícula Digital y sacale una captura. Nos ayuda a verificar tu matrícula más rápido.`
+6. Dejala **no obligatoria**.
+
+## Para probar sin esperar
+
+En **Disponibilidad**, cambiá `No` por `Sí` en `tiene_lugar` (hasta que esté la pregunta semanal por WhatsApp).

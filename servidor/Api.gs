@@ -18,8 +18,12 @@ const PED = () => SpreadsheetApp.openById(PropertiesService.getScriptProperties(
 
 // Columnas que se agregaron después de crear las planillas
 const COLUMNAS_EXTRA = {
-  Pedidos: ["token_profesional", "profesional_anterior"]
+  Pedidos: ["token_profesional", "profesional_anterior"],
+  Profesionales: ["validacion_token", "link_edicion", "matricula_digital"]
 };
+
+// Buscador público de profesionales del Ministerio de Salud (solapa REFEPS)
+const URL_REFEPS = "https://sisa.msal.gov.ar/sisa/#sisa";
 
 // ---------------------------------------------------------
 // Ayudas para leer y escribir las pestañas como listas de objetos
@@ -267,6 +271,9 @@ function doGet(e) {
   const q = e.parameter || {};
   if (!q.a) return json_({ ok: true, servicio: "Red de Profesionales" });
 
+  // Links del mail al administrador: validar matrícula y aprobar
+  if (["validado", "nocoincide", "aprobar"].indexOf(q.a) >= 0) return validacion_(q);
+
   const ss = PED();
   const p = leer_(ss, "Pedidos").find(x => x.token_profesional && x.token_profesional === q.t);
   if (!p) return pagina_("Este link ya no funciona", "<p>Puede que el pedido ya haya pasado a otra persona o esté cerrado. No tenés que hacer nada.</p>");
@@ -368,10 +375,14 @@ function alRecibirAlta(e) {
   const mail = r.getRespondentEmail();
   const ss = RED();
   const ahora = new Date();
-
-  // Si ya existe (editó su respuesta), no se duplica
-  const existente = leer_(ss, "Profesionales").find(p => p.mail_google === mail);
   const lista = v => Array.isArray(v) ? v.join(", ") : (v || "");
+
+  // Captura opcional de la Matrícula Digital (pregunta "Subir archivos" agregada a mano en el formulario)
+  const archivos = resp["Captura de tu Matrícula Digital (opcional)"];
+  const matriculaDigital = Array.isArray(archivos) && archivos.length
+    ? "https://drive.google.com/file/d/" + archivos[0] + "/view" : "";
+
+  // Cada alta o edición vuelve a "Pendiente de validación" con un link nuevo
   const datos = {
     mail_google: mail,
     nombre: resp["Nombre y apellido"],
@@ -387,39 +398,119 @@ function alRecibirAlta(e) {
     cobertura: lista(resp["¿Cómo atendés?"]),
     whatsapp: String(resp["Tu WhatsApp"] || "").replace(/\D/g, ""),
     mail_contacto: mail,
-    consentimiento: ahora
+    consentimiento: ahora,
+    validacion_estado: "Pendiente de validación",
+    validacion_motivo: "",
+    validacion_token: tokenLargo_(),
+    link_edicion: r.getEditResponseUrl(),
+    matricula_digital: matriculaDigital
   };
+
+  const existente = leer_(ss, "Profesionales").find(p => p.mail_google === mail);
   if (existente) {
     actualizar_(ss, "Profesionales", existente._fila, datos);
   } else {
     agregar_(ss, "Profesionales", Object.assign({
-      id: "P" + Utilities.getUuid().slice(0, 8), fecha_alta: ahora,
-      validacion_estado: "Pendiente de validación", plan: "Gratis", plan_estado: "Activo"
+      id: "P" + Utilities.getUuid().slice(0, 8), fecha_alta: ahora, plan: "Gratis", plan_estado: "Activo"
     }, datos));
     // Sin respuesta a la pregunta semanal = sin lugar
     agregar_(ss, "Disponibilidad", { mail_profesional: mail, tiene_lugar: "No", origen: "alta", actualizado: ahora });
   }
 
-  // Una fila por hospital elegido, en Pendiente
+  // Una fila por hospital elegido (Pendiente) y un mail a cada administrador
   const hospitales = leer_(ss, "Hospitales");
-  const yaPedidos = leer_(ss, "Profesional_Hospital").filter(x => x.mail_profesional === mail).map(x => x.codigo_hospital);
+  const yaPedidos = leer_(ss, "Profesional_Hospital").filter(x => x.mail_profesional === mail);
   [].concat(resp["¿En qué hospital o hospitales querés sumarte?"] || []).forEach(nombreH => {
     const h = hospitales.find(x => x.nombre === nombreH);
-    if (!h || yaPedidos.indexOf(h.codigo) >= 0) return;
-    agregar_(ss, "Profesional_Hospital", { mail_profesional: mail, codigo_hospital: h.codigo,
-      estado: "Pendiente", fecha_pedido: ahora });
-    if (h.mail_admin) {
+    if (!h) return;
+    if (!yaPedidos.some(x => x.codigo_hospital === h.codigo)) {
+      agregar_(ss, "Profesional_Hospital", { mail_profesional: mail, codigo_hospital: h.codigo,
+        estado: "Pendiente", fecha_pedido: ahora });
+    }
+    if (h.mail_admin) avisarAdminValidar_(h, datos);
+  });
+}
+
+// Mail al administrador: datos para copiar, botón al buscador y dos botones de respuesta
+function avisarAdminValidar_(h, d) {
+  const base = urlApp_() + "?v=" + d.validacion_token + "&h=" + h.codigo + "&a=";
+  const fila = (k, v) => "<tr><td style='padding:6px 12px 6px 0;color:#454b54'>" + k +
+    "</td><td style='padding:6px 0;font-size:20px'><strong>" + esc_(v) + "</strong></td></tr>";
+  MailApp.sendEmail({
+    to: h.mail_admin,
+    subject: d.nombre + " quiere sumarse a la red: verificá su matrícula",
+    htmlBody: plantilla_(d.nombre + " quiere sumarse a la red",
+      "<p><strong>" + esc_(d.nombre + " · " + d.como_se_muestra) + "</strong> pidió sumarse a la red del " +
+      esc_(h.nombre) + ". Antes de aprobarlo, verificá su matrícula. Lleva unos 30 segundos.</p>" +
+      "<table style='font-size:17px;margin:12px 0'>" +
+      fila("DNI", d.dni) + fila("Matrícula", d.matricula_provincial) +
+      fila("Provincia", d.provincia_matricula) + fila("Profesión", d.tipo) + "</table>" +
+      (d.matricula_digital
+        ? "<p>Subió una captura de su Matrícula Digital de Mi Argentina: <a href='" + d.matricula_digital + "'>ver la captura</a>. Igual verificala en el buscador.</p>"
+        : "<p>No subió captura de la Matrícula Digital.</p>") +
+      "<p><strong>Paso 1.</strong> Abrí el buscador, entrá en la solapa <strong>REFEPS</strong> y buscá por el DNI.</p>" +
+      boton_("Abrir el buscador del Ministerio", URL_REFEPS) +
+      "<p><strong>Paso 2.</strong> Si aparece con la matrícula habilitada y los datos coinciden, tocá:</p>" +
+      boton_("Validado", base + "validado") +
+      "<p>Si no aparece o algo no coincide:</p>" +
+      boton_("No coincide", base + "nocoincide"))
+  });
+}
+
+// Lo que pasa al tocar los botones del mail al administrador
+function validacion_(q) {
+  const ss = RED();
+  const p = leer_(ss, "Profesionales").find(x => x.validacion_token && x.validacion_token === q.v);
+  if (!p) return pagina_("Este link ya no funciona", "<p>Puede que ya lo hayas usado, o que el profesional haya corregido sus datos (en ese caso te llegó un mail nuevo).</p>");
+  const h = leer_(ss, "Hospitales").find(x => x.codigo === q.h);
+  if (!h) return pagina_("Este link no es válido", "<p>No tenés que hacer nada.</p>");
+  const nombre = p.nombre + " · " + p.como_se_muestra;
+  const ahora = new Date();
+
+  if (q.a === "validado") {
+    if (p.validacion_estado !== "Validado") {
+      const revalidar = new Date(ahora); revalidar.setMonth(revalidar.getMonth() + Number(config_("revalidar_matricula_meses", 12)));
+      actualizar_(ss, "Profesionales", p._fila, { validacion_estado: "Validado", validacion_motivo: "",
+        validacion_fecha: ahora, validacion_metodo: "Manual (buscador REFEPS)", validado_por: h.mail_admin,
+        revalidar_el: revalidar });
+    }
+    return pagina_("Listo, la matrícula quedó validada.",
+      "<p>¿Aprobás a <strong>" + esc_(nombre) + "</strong> en la red del " + esc_(h.nombre) + "?</p>" +
+      boton_("Sí, aprobar", urlApp_() + "?v=" + q.v + "&h=" + h.codigo + "&a=aprobar") +
+      "<p>Si preferís esperar, podés cerrar esta página. El mail sigue sirviendo.</p>");
+  }
+
+  if (q.a === "aprobar") {
+    if (p.validacion_estado !== "Validado") return pagina_("Primero hay que validar la matrícula", "<p>Volvé al mail y tocá Validado.</p>");
+    const ph = leer_(ss, "Profesional_Hospital").find(x => x.mail_profesional === p.mail_google && x.codigo_hospital === h.codigo);
+    if (ph && ph.estado !== "Activo") {
+      actualizar_(ss, "Profesional_Hospital", ph._fila, { estado: "Activo", fecha_decision: ahora, aprobado_por: h.mail_admin });
       MailApp.sendEmail({
-        to: h.mail_admin,
-        subject: datos.nombre + " quiere sumarse a la red",
-        htmlBody: plantilla_(datos.nombre + " quiere sumarse a la red",
-          "<p><strong>" + esc_(datos.nombre + " · " + datos.como_se_muestra) + "</strong>, matrícula " +
-          esc_(datos.matricula_provincial) + " (" + esc_(datos.provincia_matricula) + "), pidió sumarse a la red del " +
-          esc_(h.nombre) + ".</p><p>Primero hay que verificar la matrícula en el buscador público del Ministerio de Salud (REFEPS).</p>" +
-          boton_("Verificar en REFEPS", "https://sisa.msal.gov.ar"))
+        to: p.mail_contacto || p.mail_google,
+        subject: "Ya sos parte de la red",
+        htmlBody: plantilla_("¡Te damos la bienvenida a la red del " + h.nombre + ", " + String(p.nombre).split(" ")[0] + "!",
+          "<p>Verificamos tu matrícula y ya sos parte de la red.</p>" +
+          "<p>Los lunes te vamos a preguntar si tenés lugar para pacientes nuevos. Mientras no respondas, no te mandamos pacientes.</p>")
       });
     }
-  });
+    return pagina_("Listo, " + String(p.nombre).split(" ")[0] + " ya es parte de la red.", "<p>Le avisamos por mail. No tenés que hacer nada más.</p>");
+  }
+
+  if (q.a === "nocoincide") {
+    actualizar_(ss, "Profesionales", p._fila, { validacion_estado: "No coincide",
+      validacion_motivo: "No figura en REFEPS o los datos no coinciden", validacion_fecha: ahora,
+      validacion_metodo: "Manual (buscador REFEPS)", validado_por: h.mail_admin, validacion_token: "" });
+    MailApp.sendEmail({
+      to: p.mail_contacto || p.mail_google,
+      subject: "Revisá los datos de tu matrícula",
+      htmlBody: plantilla_("Hola, " + String(p.nombre).split(" ")[0] + ".",
+        "<p>No pudimos verificar tu matrícula en el registro del Ministerio de Salud (REFEPS).</p>" +
+        "<p>Revisá que tu <strong>DNI</strong>, tu <strong>número de matrícula</strong> y la <strong>provincia</strong> estén bien escritos.</p>" +
+        (p.link_edicion ? boton_("Corregir mis datos", p.link_edicion) : "") +
+        "<p>Si están bien, puede que tu matrícula no esté cargada en REFEPS. En ese caso, consultá en tu colegio profesional.</p>")
+    });
+    return pagina_("Listo, le avisamos que revise sus datos.", "<p>Si los corrige, te llega un mail nuevo para verificar.</p>");
+  }
 }
 
 // =========================================================
