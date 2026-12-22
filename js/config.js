@@ -1,0 +1,22 @@
+/* =========================================================
+   Configuración del sitio.
+   Acá NO van claves ni contraseñas: este archivo es público.
+   ========================================================= */
+window.RDP_CONFIG = {
+  // Dirección de la API (Apps Script publicado como aplicación web).
+  // Mientras esté vacía, el sitio funciona en "modo de prueba" con datos inventados.
+  API_URL: "",
+
+  // Formulario de Google para que un profesional pida sumarse a la red.
+  FORM_ALTA_URL: "https://docs.google.com/forms/d/e/1FAIpQLSflKg_FTUn1KZ_S8V8MtxHTQHVySCwP_KmI_N3YDi6-V4gORg/viewform",
+
+  // ID de cliente de Google para el botón "Acceder con Google" (Fase 1, paso 3).
+  GOOGLE_CLIENT_ID: "",
+
+  // Mail de contacto de la red, que aparece en la ayuda.
+  // Si queda vacío, la ayuda solo sugiere preguntar en el hospital.
+  MAIL_AYUDA: "",
+
+  // Hospital que se usa si alguien entra sin el código del QR.
+  HOSPITAL_POR_DEFECTO: "belgrano"
+};

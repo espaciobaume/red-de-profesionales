@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soy profesional · Red de Profesionales</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#principal">Ir al contenido</a>
+
+  <header class="marca">
+    <div class="contenedor"><a href="index.html">Red de Profesionales</a></div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <a class="volver" href="index.html">‹ Volver al inicio</a>
+    <h1>¿Qué querés hacer?</h1>
+
+    <a class="opcion" id="sumarme" href="#">
+      <span class="titulo">Quiero sumarme a la red</span>
+      <span class="detalle">Completás un formulario corto. Lleva unos 5 minutos.</span>
+    </a>
+
+    <a class="opcion" id="ingresar" href="#">
+      <span class="titulo">Ya soy parte: ingresar con Google</span>
+      <span class="detalle">Usá el mismo mail que pusiste en el formulario.</span>
+    </a>
+
+    <p class="aviso" id="pronto" hidden role="status"></p>
+
+    <h2>Cómo funciona</h2>
+    <p>Después de completar el formulario, verificamos tu matrícula y quien administra la red del hospital aprueba tu ingreso. Te avisamos por WhatsApp.</p>
+    <p>Los lunes te preguntamos por WhatsApp si tenés lugar para pacientes nuevos. Respondés con un botón y listo: no tenés que entrar a la web.</p>
+    <p><strong>No cobramos por paciente derivado.</strong> Durante esta etapa, la red es gratis para todos los profesionales.</p>
+
+    <details class="ayuda">
+      <summary>¿Necesitás ayuda?</summary>
+      <div class="contenido">
+        <p>Para ingresar necesitás una cuenta de Google (por ejemplo, un mail de Gmail). Es la misma que pusiste en el formulario.</p>
+        <p data-mail-ayuda></p>
+      </div>
+    </details>
+  </main>
+
+  <div data-publicidad></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/comun.js"></script>
+  <script>
+    // Mientras el formulario y el ingreso no estén configurados, se avisa con claridad.
+    document.addEventListener("DOMContentLoaded", function () {
+      var cfg = window.RDP_CONFIG;
+      var pronto = document.getElementById("pronto");
+      var sumarme = document.getElementById("sumarme");
+      var ingresar = document.getElementById("ingresar");
+
+      if (cfg.FORM_ALTA_URL) sumarme.href = cfg.FORM_ALTA_URL;
+      else sumarme.addEventListener("click", function (e) {
+        e.preventDefault();
+        pronto.hidden = false;
+        pronto.textContent = "El formulario para sumarse va a estar disponible muy pronto.";
+      });
+
+      // El ingreso con Google se conecta en el próximo paso.
+      ingresar.addEventListener("click", function (e) {
+        e.preventDefault();
+        pronto.hidden = false;
+        pronto.textContent = "El ingreso con Google va a estar disponible muy pronto.";
+      });
+    });
+  </script>
+</body>
+</html>

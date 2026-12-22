@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Red de Profesionales de salud mental</title>
+  <meta name="claude:search" content="Prototipo accesible de una red que conecta un hospital con profesionales privados de salud mental. El paciente elige un tipo de profesional, elige a una persona con lugar y deja sus datos en tres pasos; después sigue su pedido con un número de 4 cifras. Botones grandes, letra grande y datos inventados en modo de prueba.">
+  <!-- claude:search solo describe el prototipo publicado como artifact -->
+
+  <meta name="description" content="Te ayudamos a encontrar un profesional de salud mental cerca tuyo.">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#principal">Ir al contenido</a>
+
+  <header class="marca">
+    <div class="contenedor"><a href="index.html">Red de Profesionales</a></div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <h1>Red de Profesionales de salud mental</h1>
+    <p class="bajada">Te ayudamos a encontrar un profesional cerca tuyo.</p>
+
+    <!-- Tres opciones grandes, cada una con su explicación -->
+    <a class="opcion" href="buscar.html">
+      <span class="titulo">Busco un profesional</span>
+      <span class="detalle">Si te mandaron del hospital.</span>
+    </a>
+    <a class="opcion" href="pedido.html">
+      <span class="titulo">Quiero ver cómo va mi pedido</span>
+      <span class="detalle">Si ya hiciste un pedido.</span>
+    </a>
+    <a class="opcion" href="profesional.html">
+      <span class="titulo">Soy profesional</span>
+      <span class="detalle">Para sumarte a la red o ingresar.</span>
+    </a>
+
+    <details class="ayuda">
+      <summary>¿Necesitás ayuda?</summary>
+      <div class="contenido">
+        <p>Si te mandaron del hospital, tocá <strong>Busco un profesional</strong>. Son 3 pasos cortos.</p>
+        <p>Podés pedirle ayuda a la persona que te dio el código en el hospital.</p>
+        <p data-mail-ayuda></p>
+      </div>
+    </details>
+  </main>
+
+  <!-- Espacio de publicidad, fijo al pie -->
+  <div data-publicidad></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/comun.js"></script>
+</body>
+</html>

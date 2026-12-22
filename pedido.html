@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cómo va mi pedido · Red de Profesionales</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <!-- Página de seguimiento del paciente: sin publicidad y sin scripts de terceros. -->
+</head>
+<body>
+  <a class="saltar" href="#principal">Ir al contenido</a>
+
+  <header class="marca">
+    <div class="contenedor"><a href="index.html">Red de Profesionales</a></div>
+  </header>
+
+  <main id="principal" class="contenedor">
+
+    <section id="buscar-pedido" data-pantalla>
+      <a class="volver" href="index.html">‹ Volver al inicio</a>
+      <h1>Escribí tu DNI y tu número de pedido</h1>
+
+      <form id="form-pedido" novalidate>
+        <div class="campo">
+          <label for="dni">Tu DNI</label>
+          <span class="ayuda-campo" id="ayuda-dni">Solo los números, sin puntos.</span>
+          <input type="text" id="dni" inputmode="numeric" autocomplete="off"
+                 aria-describedby="ayuda-dni error-dni">
+          <span class="error-campo" id="error-dni" aria-live="polite"></span>
+        </div>
+        <div class="campo">
+          <label for="numero">Tu número de pedido</label>
+          <span class="ayuda-campo" id="ayuda-numero">Son 4 números. Están en el WhatsApp que te mandamos.</span>
+          <input type="text" id="numero" inputmode="numeric" maxlength="8" autocomplete="off"
+                 aria-describedby="ayuda-numero error-numero">
+          <span class="error-campo" id="error-numero" aria-live="polite"></span>
+        </div>
+        <button class="boton" type="submit">Ver mi pedido</button>
+        <p class="error-campo" id="error-busqueda" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="estado-pedido" data-pantalla hidden>
+      <a class="volver" href="index.html">‹ Volver al inicio</a>
+      <h1>Cómo va tu pedido</h1>
+      <div class="estado">
+        <span class="icono" id="icono-estado" aria-hidden="true"></span>
+        <div>
+          <span class="nombre-estado" id="nombre-estado"></span>
+          <p id="frase-estado"></p>
+          <p id="que-hacer"><strong></strong></p>
+          <p class="bajada" id="fecha-estado"></p>
+        </div>
+      </div>
+    </section>
+
+    <details class="ayuda">
+      <summary>¿Necesitás ayuda?</summary>
+      <div class="contenido">
+        <p>El número de pedido está en el WhatsApp y en el mail que te mandamos cuando hiciste el pedido.</p>
+        <p>En esos mensajes también hay un botón <strong>Ver cómo va mi pedido</strong> que te trae directo acá.</p>
+        <p data-mail-ayuda></p>
+      </div>
+    </details>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/comun.js"></script>
+  <script src="js/pedido.js"></script>
+</body>
+</html>

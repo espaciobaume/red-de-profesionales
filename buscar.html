@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buscar un profesional · Red de Profesionales</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <!-- Página con datos del paciente: sin publicidad y sin scripts de terceros. -->
+</head>
+<body>
+  <a class="saltar" href="#principal">Ir al contenido</a>
+
+  <header class="marca">
+    <div class="contenedor"><a href="index.html">Red de Profesionales</a></div>
+  </header>
+
+  <main id="principal" class="contenedor">
+
+    <!-- Cargando -->
+    <section id="cargando" data-pantalla>
+      <h1>Un momento…</h1>
+      <p>Estamos preparando todo.</p>
+    </section>
+
+    <!-- Hospital dado de baja o código desconocido -->
+    <section id="no-disponible" data-pantalla hidden>
+      <h1>Este servicio no está disponible por ahora</h1>
+      <p>Preguntá en la admisión del hospital.</p>
+      <a class="boton secundario" href="index.html">Ir al inicio</a>
+    </section>
+
+    <!-- Bienvenida -->
+    <section id="bienvenida" data-pantalla hidden>
+      <h1>Hola. Te vamos a ayudar a encontrar un profesional.</h1>
+      <p>Son 3 pasos cortos.</p>
+      <p>No hay apuro. Lo podés hacer a tu ritmo.</p>
+      <p class="bajada" id="nombre-hospital"></p>
+      <button class="boton" type="button" id="empezar">Empezar</button>
+    </section>
+
+    <!-- Paso 1: tipo -->
+    <section id="paso-1" data-pantalla hidden>
+      <button class="volver" type="button" data-ir="bienvenida">‹ Volver</button>
+      <p class="avance">Paso 1 de 3</p>
+      <h1>¿Qué tipo de profesional buscás?</h1>
+      <div id="lista-tipos"></div>
+      <button class="opcion" type="button" id="no-se">
+        <span class="titulo">No sé cuál elegir</span>
+        <span class="detalle">Te sugerimos empezar por Psicología.</span>
+      </button>
+    </section>
+
+    <!-- Paso 2: profesional -->
+    <section id="paso-2" data-pantalla hidden>
+      <button class="volver" type="button" data-ir="paso-1">‹ Volver</button>
+      <p class="avance">Paso 2 de 3</p>
+      <h1>Elegí un profesional</h1>
+      <p class="bajada" id="bajada-paso-2">Todas estas personas tienen lugar para pacientes nuevos.</p>
+      <ul class="lista-profesionales" id="lista-profesionales"></ul>
+      <div id="sin-profesionales" hidden>
+        <p>Ahora no hay profesionales de este tipo con lugar.</p>
+        <p>Podés elegir otro tipo, o dejarnos tus datos y te avisamos cuando haya lugar.</p>
+        <button class="boton" type="button" data-ir="paso-1">Elegir otro tipo</button>
+        <button class="boton secundario" type="button" id="dejar-datos">Dejar mis datos</button>
+      </div>
+    </section>
+
+    <!-- Paso 3: datos -->
+    <section id="paso-3" data-pantalla hidden>
+      <button class="volver" type="button" data-ir="paso-2">‹ Volver</button>
+      <p class="avance">Paso 3 de 3</p>
+      <h1>Tus datos para que te contacten</h1>
+
+      <form id="form-datos" novalidate>
+        <div class="campo">
+          <label for="nombre">Tu nombre y apellido</label>
+          <input type="text" id="nombre" name="nombre" autocomplete="name"
+                 aria-describedby="error-nombre">
+          <span class="error-campo" id="error-nombre" aria-live="polite"></span>
+        </div>
+
+        <div class="campo">
+          <label for="dni">Tu DNI</label>
+          <span class="ayuda-campo" id="ayuda-dni">Solo los números, sin puntos.</span>
+          <input type="text" id="dni" name="dni" inputmode="numeric" autocomplete="off"
+                 aria-describedby="ayuda-dni error-dni">
+          <span class="error-campo" id="error-dni" aria-live="polite"></span>
+        </div>
+
+        <div class="campo">
+          <label for="whatsapp">Tu WhatsApp</label>
+          <span class="ayuda-campo" id="ayuda-whatsapp">Con la característica. Por ejemplo: 2243 46-2995.</span>
+          <input type="tel" id="whatsapp" name="whatsapp" autocomplete="tel-national"
+                 aria-describedby="ayuda-whatsapp error-whatsapp">
+          <span class="error-campo" id="error-whatsapp" aria-live="polite"></span>
+        </div>
+
+        <div class="campo">
+          <label for="mail">Tu mail (si tenés)</label>
+          <input type="email" id="mail" name="mail" autocomplete="email"
+                 aria-describedby="error-mail">
+          <span class="error-campo" id="error-mail" aria-live="polite"></span>
+        </div>
+
+        <div class="campo">
+          <div class="casilla">
+            <input type="checkbox" id="acepto" name="acepto" aria-describedby="error-acepto">
+            <label for="acepto" id="texto-acepto">Acepto que la red guarde estos datos para que me contacten.</label>
+          </div>
+          <span class="error-campo" id="error-acepto" aria-live="polite"></span>
+        </div>
+
+        <button class="boton" type="submit" id="enviar">Enviar mi pedido</button>
+        <p class="error-campo" id="error-envio" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Confirmación -->
+    <section id="listo" data-pantalla hidden>
+      <div class="aviso ok">
+        <h1 id="titulo-listo">Listo, tu pedido fue enviado.</h1>
+        <p id="texto-listo"></p>
+      </div>
+      <p>Tu número de pedido es:</p>
+      <p class="numero-pedido" id="numero-pedido" aria-describedby="numero-ayuda"></p>
+      <p id="numero-ayuda" class="bajada">Te lo mandamos también por WhatsApp.</p>
+      <p><strong>No tenés que hacer nada más.</strong></p>
+      <a class="boton secundario" id="ver-pedido" href="pedido.html">Ver cómo va mi pedido</a>
+    </section>
+
+    <details class="ayuda">
+      <summary>¿Necesitás ayuda?</summary>
+      <div class="contenido">
+        <p>Podés pedirle ayuda a la persona que te dio el código en el hospital.</p>
+        <p>Tus datos solo los ven el profesional que elegiste y el hospital.</p>
+        <p data-mail-ayuda></p>
+      </div>
+    </details>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/comun.js"></script>
+  <script src="js/buscar.js"></script>
+</body>
+</html>
