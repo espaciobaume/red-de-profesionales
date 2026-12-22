@@ -5,7 +5,7 @@
 window.RDP_CONFIG = {
   // Dirección de la API (Apps Script publicado como aplicación web).
   // Mientras esté vacía, el sitio funciona en "modo de prueba" con datos inventados.
-  API_URL: "",
+  API_URL: "https://script.google.com/macros/s/AKfycbzSgOT8j7rTaRwlwTWfSWob66vG-0AyTPovQemU15bvfIzvMZEI7eDvFH0-F3SfrrvcnQ/exec",
 
   // Formulario de Google para que un profesional pida sumarse a la red.
   FORM_ALTA_URL: "https://docs.google.com/forms/d/e/1FAIpQLSflKg_FTUn1KZ_S8V8MtxHTQHVySCwP_KmI_N3YDi6-V4gORg/viewform",
