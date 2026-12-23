@@ -22,6 +22,20 @@ const COLUMNAS_EXTRA = {
   Profesionales: ["validacion_token", "link_edicion", "matricula_digital"]
 };
 
+// Superadministradores: ven y administran TODOS los hospitales y profesionales.
+// Reciben copia de cada aviso al administrador y pueden usar todos sus botones.
+// Para sumar a alguien más, agregá su correo de Google a esta lista.
+const SUPERADMINS = ["juliocincarboneux@gmail.com"];
+
+function esSuperadmin_(mail) {
+  return SUPERADMINS.indexOf(String(mail || "").toLowerCase()) >= 0;
+}
+
+// A quién le llegan los avisos de un hospital: su administrador + los superadministradores
+function destinatariosAdmin_(h) {
+  return [h && h.mail_admin].concat(SUPERADMINS).filter((m, i, a) => m && a.indexOf(m) === i).join(",");
+}
+
 // Buscador público de profesionales del Ministerio de Salud (solapa REFEPS)
 const URL_REFEPS = "https://sisa.msal.gov.ar/sisa/#sisa";
 
@@ -427,7 +441,7 @@ function alRecibirAlta(e) {
       agregar_(ss, "Profesional_Hospital", { mail_profesional: mail, codigo_hospital: h.codigo,
         estado: "Pendiente", fecha_pedido: ahora });
     }
-    if (h.mail_admin) avisarAdminValidar_(h, datos);
+    avisarAdminValidar_(h, datos); // siempre llega al menos a los superadministradores
   });
 }
 
@@ -437,7 +451,7 @@ function avisarAdminValidar_(h, d) {
   const fila = (k, v) => "<tr><td style='padding:6px 12px 6px 0;color:#454b54'>" + k +
     "</td><td style='padding:6px 0;font-size:20px'><strong>" + esc_(v) + "</strong></td></tr>";
   MailApp.sendEmail({
-    to: h.mail_admin,
+    to: destinatariosAdmin_(h),
     subject: d.nombre + " quiere sumarse a la red: verificá su matrícula",
     htmlBody: plantilla_(d.nombre + " quiere sumarse a la red",
       "<p><strong>" + esc_(d.nombre + " · " + d.como_se_muestra) + "</strong> pidió sumarse a la red del " +
@@ -471,7 +485,7 @@ function validacion_(q) {
     if (p.validacion_estado !== "Validado") {
       const revalidar = new Date(ahora); revalidar.setMonth(revalidar.getMonth() + Number(config_("revalidar_matricula_meses", 12)));
       actualizar_(ss, "Profesionales", p._fila, { validacion_estado: "Validado", validacion_motivo: "",
-        validacion_fecha: ahora, validacion_metodo: "Manual (buscador REFEPS)", validado_por: h.mail_admin,
+        validacion_fecha: ahora, validacion_metodo: "Manual (buscador REFEPS)", validado_por: h.mail_admin || SUPERADMINS[0],
         revalidar_el: revalidar });
     }
     return pagina_("Listo, la matrícula quedó validada.",
@@ -484,7 +498,7 @@ function validacion_(q) {
     if (p.validacion_estado !== "Validado") return pagina_("Primero hay que validar la matrícula", "<p>Volvé al correo y tocá Validado.</p>");
     const ph = leer_(ss, "Profesional_Hospital").find(x => x.mail_profesional === p.mail_google && x.codigo_hospital === h.codigo);
     if (ph && ph.estado !== "Activo") {
-      actualizar_(ss, "Profesional_Hospital", ph._fila, { estado: "Activo", fecha_decision: ahora, aprobado_por: h.mail_admin });
+      actualizar_(ss, "Profesional_Hospital", ph._fila, { estado: "Activo", fecha_decision: ahora, aprobado_por: h.mail_admin || SUPERADMINS[0] });
       MailApp.sendEmail({
         to: p.mail_contacto || p.mail_google,
         subject: "Ya sos parte de la red",
@@ -499,7 +513,7 @@ function validacion_(q) {
   if (q.a === "nocoincide") {
     actualizar_(ss, "Profesionales", p._fila, { validacion_estado: "No coincide",
       validacion_motivo: "No figura en REFEPS o los datos no coinciden", validacion_fecha: ahora,
-      validacion_metodo: "Manual (buscador REFEPS)", validado_por: h.mail_admin, validacion_token: "" });
+      validacion_metodo: "Manual (buscador REFEPS)", validado_por: h.mail_admin || SUPERADMINS[0], validacion_token: "" });
     MailApp.sendEmail({
       to: p.mail_contacto || p.mail_google,
       subject: "Revisá los datos de tu matrícula",
@@ -603,9 +617,8 @@ function avisarPaciente_(pedido, momento, prof) {
 
 function avisarAdminSinAsignar_(pedido, hospital) {
   const h = leer_(RED(), "Hospitales").find(x => x.codigo === hospital.codigo);
-  if (!h || !h.mail_admin) return;
   MailApp.sendEmail({
-    to: h.mail_admin,
+    to: destinatariosAdmin_(h),
     subject: "Un pedido quedó sin asignar",
     htmlBody: plantilla_("Un pedido quedó sin asignar",
       "<p>El pedido " + esc_(pedido.numero) + " (" + esc_(pedido.tipo_buscado) +

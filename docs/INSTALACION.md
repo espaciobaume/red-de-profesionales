@@ -72,3 +72,13 @@ Google no deja crear preguntas para subir archivos desde código, así que esta 
 ## Para probar sin esperar
 
 En **Disponibilidad**, cambiá `No` por `Sí` en `tiene_lugar` (hasta que esté la pregunta semanal por WhatsApp).
+
+## Superadministrador
+
+`juliocincarboneux@gmail.com` es superadministrador (lista `SUPERADMINS` al principio de `Api.gs`):
+
+- Recibe copia de todos los avisos de todos los hospitales: altas para validar y pedidos sin asignar.
+- Puede usar todos los botones de esos correos (Validado, No coincide, Sí, aprobar) en cualquier hospital, tenga o no administrador.
+- Cuando esté el panel con ingreso con Google, entra a todos los hospitales y profesionales.
+
+Para sumar otro superadministrador, agregá su correo de Google a la lista y publicá una nueva versión.
