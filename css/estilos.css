@@ -588,3 +588,207 @@ fieldset.grupo legend { font-weight: 700; margin-bottom: .5rem; padding: 0; }
 .acciones-item .boton { width: auto; margin: 0; min-height: 48px; padding: .6rem 1.1rem; font-size: 1rem; }
 .vacio { color: var(--texto-suave); }
 .boton-google { min-height: 48px; margin: 1rem 0; }
+
+/* =========================================================
+   Capa visual 2: jerarquía, íconos, estados y respuesta del sistema
+   (heurísticas: estado visible, reconocer antes que recordar,
+   prevenir errores y ayudar a corregirlos). Contrastes AA verificados.
+   ========================================================= */
+:root {
+  --acento: #0b6e5f;        /* verde azulado: 6,2 a 1 sobre blanco */
+  --acento-suave: #e6f3f0;  /* fondo: el texto oscuro queda en más de 14 a 1 */
+  --icono-fondo: #e3ebf5;   /* círculo de íconos: el azul encima queda en 7,1 a 1 */
+}
+
+.icono { flex: 0 0 auto; }
+.icono-circulo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 50%;
+  background: var(--icono-fondo);
+  color: var(--primario);
+}
+
+/* Opciones con ícono a la izquierda */
+.opcion.con-icono, .lista-tipos a.con-icono {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.opcion.con-icono > span:last-child, .lista-tipos a.con-icono > span:last-child { display: block; }
+.opcion:hover .icono-circulo, .lista-tipos a:hover .icono-circulo { background: var(--primario); color: #fff; }
+
+/* Franja del inicio con ilustración */
+.franja .interior.con-ilustracion { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 56rem) {
+  .franja .interior.con-ilustracion { grid-template-columns: 1.3fr 1fr; }
+}
+.ilustracion { width: 100%; max-width: 26rem; height: auto; justify-self: center; }
+
+/* Tira de confianza */
+.confianza {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+.confianza li { display: flex; gap: .85rem; align-items: flex-start; }
+.confianza li .icono-circulo { background: var(--acento-suave); color: var(--acento); }
+.confianza strong { display: block; color: var(--azul-noche); }
+
+/* Indicador de pasos: se ve el camino completo y dónde está la persona */
+.indicador-pasos { margin: 0 0 1rem; }
+.indicador-pasos ol {
+  list-style: none;
+  margin: .4rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .4rem;
+}
+.indicador-pasos li {
+  border-top: 6px solid #c9d3de;
+  padding-top: .35rem;
+  font-size: .95rem;
+  color: var(--texto-suave);
+}
+.indicador-pasos li.hecho { border-top-color: var(--acento); color: var(--texto); }
+.indicador-pasos li[aria-current="step"] { border-top-color: var(--primario); color: var(--azul-noche); font-weight: 700; }
+.indicador-pasos li.hecho::before { content: "✓ "; color: var(--acento); font-weight: 700; }
+
+/* Resumen de lo elegido (reconocer antes que recordar) */
+.resumen-eleccion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--acento-suave);
+  border-left: 6px solid var(--acento);
+  border-radius: 0 var(--radio) var(--radio) 0;
+  padding: .9rem 1.1rem;
+  margin-bottom: 1.5rem;
+}
+.resumen-eleccion p { margin: 0; }
+.resumen-eleccion .volver { margin: 0; }
+
+/* Resumen de errores arriba del formulario */
+.errores-resumen {
+  border: 3px solid var(--error);
+  border-radius: var(--radio);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  background: #fdf1f0; /* el rojo encima queda en 6 a 1 */
+}
+.errores-resumen h2 { font-family: inherit; color: var(--error); font-size: 1.1rem; margin: 0 0 .5rem; display: flex; gap: .5rem; align-items: center; }
+.errores-resumen ul { margin: 0; padding-left: 1.25rem; }
+.errores-resumen a { color: var(--error); font-weight: 700; }
+
+/* Campo correcto: una marca escrita, no solo color */
+.campo-ok { display: block; color: var(--ok); font-weight: 700; margin-top: .4rem; }
+.campo-ok:empty { display: none; }
+
+/* Mensaje de carga */
+.cargando-texto { display: flex; gap: .75rem; align-items: center; color: var(--texto-suave); }
+.cargando-texto::before {
+  content: "";
+  width: 22px; height: 22px;
+  border: 3px solid var(--icono-fondo);
+  border-top-color: var(--primario);
+  border-radius: 50%;
+  animation: girar 1s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* Estados con ícono, palabra y color (nunca solo color) */
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .2rem .7rem .2rem .45rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .95rem;
+  line-height: 1.3;
+  vertical-align: middle;
+}
+.insignia .icono { width: 20px; height: 20px; }
+.e-esperando   { color: #8a4b00; background: #fff4e0; }  /* 6,6 a 1 */
+.e-aceptado    { color: #1e6b3a; background: #e7f4ec; }  /* 6 a 1 */
+.e-reasignando { color: #1d4e89; background: #e3ebf5; }  /* 7,1 a 1 */
+.e-sin-asignar, .e-cerrado, .e-pendiente, .e-inactivo, .e-rechazado { color: #454b54; background: #f1f3f5; } /* 8,4 a 1 */
+.e-activo, .e-validado { color: #1e6b3a; background: #e7f4ec; }
+.e-no-coincide { color: #b3261e; background: #fdf1f0; }
+
+/* Línea de tiempo del pedido */
+.linea-tiempo { list-style: none; margin: 1.5rem 0; padding: 0; }
+.linea-tiempo li {
+  position: relative;
+  padding: 0 0 1.25rem 2.5rem;
+  color: var(--texto-suave);
+}
+.linea-tiempo li::before {
+  content: "";
+  position: absolute;
+  left: .55rem; top: .3rem;
+  width: 1rem; height: 1rem;
+  border-radius: 50%;
+  border: 3px solid #8a96a3;
+  background: #fff;
+}
+.linea-tiempo li::after {
+  content: "";
+  position: absolute;
+  left: 1.02rem; top: 1.45rem; bottom: 0;
+  border-left: 3px solid #c9d3de;
+}
+.linea-tiempo li:last-child::after { display: none; }
+.linea-tiempo li.hecho { color: var(--texto); }
+.linea-tiempo li.hecho::before { border-color: var(--acento); background: var(--acento); }
+.linea-tiempo li.actual { color: var(--azul-noche); font-weight: 700; }
+.linea-tiempo li.actual::before { border-color: var(--primario); background: var(--icono-fondo); }
+
+/* Tarjeta de estado grande */
+.estado { align-items: center; }
+.estado .icono-circulo { width: 64px; height: 64px; flex-basis: 64px; }
+.estado .icono-circulo .icono { width: 34px; height: 34px; }
+
+/* Panel: números de un vistazo */
+.cifras {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .75rem;
+}
+.cifras li {
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  padding: .9rem 1rem;
+  background: var(--fondo-suave);
+}
+.cifras .numero { display: block; font-size: 2rem; font-weight: 700; color: var(--azul-noche); line-height: 1.1; }
+.cifras li.alerta { border-color: #b45309; background: var(--aviso-fondo); }
+
+/* Botones con un poco más de presencia */
+.boton { box-shadow: 0 2px 0 rgba(15, 45, 82, .25); }
+.boton.secundario { box-shadow: none; }
+.boton:active { transform: translateY(1px); }
+.tarjeta, .item { box-shadow: 0 1px 3px rgba(15, 45, 82, .08); }
+
+/* Texto solo para lectores de pantalla */
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}

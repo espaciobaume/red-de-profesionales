@@ -38,13 +38,34 @@
 
   function mostrarEstado(p) {
     const e = ESTADOS[p.estado] || ESTADOS["Sin asignar"];
-    document.getElementById("icono-estado").textContent = e.icono;
-    document.getElementById("nombre-estado").textContent = e.nombre;
+    const clase = "e-" + String(p.estado || "Sin asignar").toLowerCase().replace(/\s+/g, "-");
+    const icono = document.getElementById("icono-estado");
+    icono.className = "icono-circulo " + clase;
+    icono.innerHTML = window.RDP_ICONO ? RDP_ICONO(p.estado) : "";
+    const nombre = document.getElementById("nombre-estado");
+    nombre.className = "nombre-estado";
+    nombre.innerHTML = '<span class="insignia ' + clase + '">' + R.texto(e.nombre) + "</span>";
+    pintarRecorrido(p.estado);
     document.getElementById("frase-estado").textContent = e.frase(p);
     document.querySelector("#que-hacer strong").textContent = e.hacer;
     document.getElementById("fecha-estado").textContent =
       "Último cambio: " + R.fechaEnPalabras(p.ultimoCambio) + ".";
     R.mostrarPantalla("estado-pedido");
+  }
+
+  // Recorrido: qué pasó, dónde está ahora y qué falta (con texto, no solo puntos de color)
+  function pintarRecorrido(estado) {
+    const pasos = ["Enviaste tu pedido", "Un profesional lo está viendo", "El profesional aceptó tu pedido", "Pedido cerrado"];
+    let actual = 1;
+    if (estado === "Reasignando" || estado === "Sin asignar") { pasos[1] = "Estamos buscando un profesional con lugar"; actual = 1; }
+    if (estado === "Aceptado") actual = 2;
+    if (estado === "Cerrado") actual = 3;
+    document.getElementById("linea-tiempo").innerHTML = pasos.map((t, i) => {
+      const clase = i < actual ? "hecho" : (i === actual ? "actual" : "");
+      const estadoTexto = i < actual ? "Listo: " : (i === actual ? "Ahora: " : "Falta: ");
+      return '<li class="' + clase + '"' + (i === actual ? ' aria-current="step"' : "") + '><span class="visualmente-oculto">' +
+        estadoTexto + "</span>" + R.texto(t) + "</li>";
+    }).join("");
   }
 
   // Marca o desmarca un campo con error (para el lector de pantalla y el estilo)

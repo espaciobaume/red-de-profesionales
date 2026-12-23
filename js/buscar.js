@@ -34,6 +34,17 @@
       prepararPaso3();
     });
     document.getElementById("form-datos").addEventListener("submit", enviar);
+    // Cuando la persona corrige un campo marcado con error, el aviso se va al momento.
+    // (Los errores nuevos aparecen al tocar Enviar, así la página no se mueve mientras completa.)
+    ["nombre", "dni", "whatsapp", "mail", "acepto"].forEach(c => document.getElementById(c).addEventListener(c === "acepto" ? "change" : "input", () => {
+      const el = document.getElementById(c);
+      if (!el.hasAttribute("aria-invalid")) return;
+      const { errores } = validar();
+      if (!errores[c]) {
+        document.getElementById("error-" + c).textContent = "";
+        el.removeAttribute("aria-invalid");
+      }
+    }));
     document.getElementById("volver-paso-1").addEventListener("click", mostrarTipos);
     document.getElementById("otro-tipo").addEventListener("click", mostrarTipos);
 
@@ -54,9 +65,10 @@
       tipos.forEach(t => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "opcion";
-        b.innerHTML = '<span class="titulo">' + R.texto(t.tipo) + "</span>" +
-                      '<span class="detalle">' + R.texto(t.explicacion) + "</span>";
+        b.className = "opcion con-icono";
+        b.innerHTML = '<span class="icono-circulo">' + (window.RDP_ICONO ? RDP_ICONO(t.tipo) : "") + "</span>" +
+                      '<span><span class="titulo">' + R.texto(t.tipo) + "</span>" +
+                      '<span class="detalle">' + R.texto(t.explicacion) + "</span></span>";
         b.addEventListener("click", () => elegirTipo(t.tipo));
         lista.appendChild(b);
       });
@@ -69,9 +81,16 @@
     elegido.tipo = tipo;
     const lista = document.getElementById("lista-profesionales");
     const vacio = document.getElementById("sin-profesionales");
+    const cargando = document.getElementById("cargando-profesionales");
     lista.innerHTML = "";
+    vacio.hidden = true;
+    document.getElementById("bajada-paso-2").hidden = true;
+    R.mostrarPantalla("paso-2");
+    cargando.hidden = false; // el sistema muestra que está trabajando
 
-    const profesionales = await api.profesionales(elegido.hospital, tipo);
+    let profesionales = [];
+    try { profesionales = await api.profesionales(elegido.hospital, tipo); }
+    finally { cargando.hidden = true; }
     vacio.hidden = profesionales.length > 0;
     document.getElementById("bajada-paso-2").hidden = profesionales.length === 0;
 
@@ -103,8 +122,6 @@
       li.appendChild(b);
       lista.appendChild(li);
     });
-
-    R.mostrarPantalla("paso-2");
   }
 
   // "Online" viene de respuestas viejas del formulario: se muestra en español
@@ -116,6 +133,9 @@
   // ---------- Paso 3 ----------
   function prepararPaso3() {
     const quien = elegido.profesional ? elegido.profesional.nombre : "un profesional de la red";
+    document.getElementById("resumen-eleccion").innerHTML = elegido.profesional
+      ? "Elegiste a <strong>" + R.texto(elegido.profesional.nombre) + "</strong>."
+      : "Vamos a pasar tu pedido al primer profesional de <strong>" + R.texto(elegido.tipo) + "</strong> que tenga lugar.";
     document.getElementById("texto-acepto").textContent =
       "Acepto que la red guarde estos datos para que " + quien + " me contacte. " +
       "Solo los ven " + (elegido.profesional ? "esa persona" : "los profesionales de la red") +
@@ -161,9 +181,17 @@
       if (errores[campo]) input.setAttribute("aria-invalid", "true");
       else input.removeAttribute("aria-invalid");
     });
-    // El foco va al primer campo con error. Nunca se borra lo escrito.
-    const primero = ["nombre", "dni", "whatsapp", "mail", "acepto"].find(c => errores[c]);
-    if (primero) document.getElementById(primero).focus();
+    // Resumen arriba, con enlaces a cada campo. Nunca se borra lo escrito.
+    const campos = ["nombre", "dni", "whatsapp", "mail", "acepto"].filter(c => errores[c]);
+    const resumen = document.getElementById("errores-resumen");
+    resumen.hidden = !campos.length;
+    if (campos.length) {
+      document.getElementById("titulo-errores").innerHTML = (window.RDP_ICONO ? RDP_ICONO("Atencion") : "") +
+        (campos.length === 1 ? "Falta corregir 1 dato" : "Falta corregir " + campos.length + " datos");
+      document.getElementById("lista-errores").innerHTML = campos.map(c =>
+        '<li><a href="#' + c + '">' + R.texto(errores[c]) + "</a></li>").join("");
+      resumen.focus();
+    }
   }
 
   async function enviar(ev) {

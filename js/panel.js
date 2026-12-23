@@ -105,6 +105,7 @@
       pintarPendientes(d, codigo);
       pintarRed(d, codigo);
       pintarPedidos(d);
+      cifras(d);
       document.getElementById("t-pendientes").textContent = "Pedidos para sumarse (" + d.pendientes.length + ")";
       const buscar = document.getElementById("enlace-buscar");
       buscar.href = d.urlBuscar.indexOf("http") === 0 ? d.urlBuscar : "buscar.html?h=" + encodeURIComponent(codigo);
@@ -112,6 +113,29 @@
       document.getElementById("cartel-a4").hidden = codigo !== "belgrano";
       document.getElementById("cartel-chico").hidden = codigo !== "belgrano";
     } catch (e) { avisar(errorAmable(e), "atencion"); }
+  }
+
+  // Estado con ícono + palabra + color
+  function insignia(estado) {
+    const clase = "e-" + String(estado || "").toLowerCase().replace(/\s+de\s+validaci[oó]n/, "").replace(/\s+/g, "-");
+    const icono = window.RDP_ICONO ? (RDP_ICONO(estado) || "") : "";
+    return '<span class="insignia ' + clase + '">' + icono + R.texto(estado) + "</span>";
+  }
+
+  function cifras(d) {
+    const activos = d.profesionales.filter(p => p.estado === "Activo");
+    const abiertos = d.pedidos.filter(p => p.estado !== "Cerrado");
+    const sinAsignar = d.pedidos.filter(p => p.estado === "Sin asignar");
+    const items = [
+      [d.pendientes.length, "pedidos para sumarse", d.pendientes.length > 0],
+      [activos.length, "profesionales activos", false],
+      [activos.filter(p => p.tieneLugar).length, "con lugar esta semana", activos.length > 0 && !activos.some(p => p.tieneLugar)],
+      [abiertos.length, "pedidos abiertos", false],
+      [sinAsignar.length, "pedidos sin asignar", sinAsignar.length > 0]
+    ];
+    document.getElementById("cifras").innerHTML = items.map(i =>
+      '<li class="' + (i[2] ? "alerta" : "") + '"><span class="numero">' + i[0] + "</span>" + i[1] +
+      (i[2] ? '<span class="visualmente-oculto"> (requiere atención)</span>' : "") + "</li>").join("");
   }
 
   function datos(pares) {
@@ -126,8 +150,8 @@
     const cont = document.getElementById("lista-pendientes");
     if (!d.pendientes.length) { cont.innerHTML = '<p class="vacio">No hay pedidos para sumarse.</p>'; return; }
     cont.innerHTML = d.pendientes.map(p =>
-      '<article class="item" data-id="' + R.texto(p.id) + '">' +
-      "<h3>" + R.texto(p.nombre + " · " + p.comoSeMuestra) + "</h3>" +
+      '<article class="item" data-id="' + R.texto(p.id) + '" data-nombre="' + R.texto(p.nombre + " · " + p.comoSeMuestra) + '">' +
+      "<h3>" + R.texto(p.nombre + " · " + p.comoSeMuestra) + " " + insignia(p.validacion) + "</h3>" +
       datos([["DNI", p.dni], ["Matrícula", p.matricula], ["Provincia", p.provincia], ["Correo", p.correo],
              ["Verificación", p.validacion + (p.validacionFecha ? " (" + R.fechaEnPalabras(p.validacionFecha) + ")" : "")],
              ["Pidió sumarse", R.fechaEnPalabras(p.pedidoEl)]]) +
@@ -144,9 +168,9 @@
     const cont = document.getElementById("lista-red");
     if (!d.profesionales.length) { cont.innerHTML = '<p class="vacio">Todavía no hay profesionales en esta red.</p>'; return; }
     cont.innerHTML = d.profesionales.map(p =>
-      '<article class="item" data-id="' + R.texto(p.id) + '">' +
-      "<h3>" + R.texto(p.nombre + " · " + p.comoSeMuestra) + "</h3>" +
-      datos([["Estado", p.estado], ["Lugar esta semana", p.tieneLugar ? "Tiene lugar" : "Sin lugar"],
+      '<article class="item" data-id="' + R.texto(p.id) + '" data-nombre="' + R.texto(p.nombre + " · " + p.comoSeMuestra) + '">' +
+      "<h3>" + R.texto(p.nombre + " · " + p.comoSeMuestra) + " " + insignia(p.estado) + "</h3>" +
+      datos([ ["Lugar esta semana", p.tieneLugar ? "Tiene lugar" : "Sin lugar"],
              ["Actualizado", p.lugarActualizado ? R.fechaEnPalabras(p.lugarActualizado) : ""],
              ["Verificación", p.validacion], ["Correo", p.correo]]) +
       '<div class="acciones-item">' +
@@ -161,7 +185,7 @@
     if (!d.pedidos.length) { cont.innerHTML = '<p class="vacio">Todavía no hay pedidos de pacientes.</p>'; return; }
     cont.innerHTML = d.pedidos.map(p =>
       '<article class="item" data-pedido="' + R.texto(p.id) + '">' +
-      "<h3>Pedido " + R.texto(p.numero) + ' · <span class="estado-texto">' + R.texto(p.estado) + "</span></h3>" +
+      "<h3>Pedido " + R.texto(p.numero) + " " + insignia(p.estado) + "</h3>" +
       datos([["Paciente", p.paciente], ["Busca", p.tipo], ["Profesional", p.profesional || "Sin asignar"],
              ["Último cambio", R.fechaEnPalabras(p.fecha)]]) +
       (p.estado !== "Cerrado" ? '<div class="acciones-item">' + boton("Cerrar pedido", "cerrar", "secundario") + "</div>" : "") +
@@ -178,7 +202,7 @@
   function enlazar(cont, codigo) {
     cont.querySelectorAll("[data-accion]").forEach(b => b.addEventListener("click", async () => {
       const id = b.closest("[data-id]").dataset.id;
-      const nombre = b.closest(".item").querySelector("h3").textContent;
+      const nombre = b.closest(".item").dataset.nombre;
       const acciones = {
         validado: ["validar", { resultado: "Validado" }, "Listo, la matrícula de " + nombre + " quedó validada."],
         nocoincide: ["validar", { resultado: "No coincide" }, "Listo, le avisamos a " + nombre + " que revise sus datos."],
@@ -222,7 +246,7 @@
     const cont = document.getElementById("lista-pacientes");
     cont.innerHTML = p.pacientes.length ? p.pacientes.map(x =>
       '<article class="item" data-pedido="' + R.texto(x.id) + '">' +
-      "<h3>" + R.texto(x.nombre) + ' · <span class="estado-texto">' + R.texto(x.estado) + "</span></h3>" +
+      "<h3>" + R.texto(x.nombre) + " " + insignia(x.estado) + "</h3>" +
       datos([["Pedido", x.numero], ["WhatsApp", x.whatsapp], ["Último cambio", R.fechaEnPalabras(x.fecha)]]) +
       '<div class="acciones-item">' +
       (x.enlace ? '<a class="boton" href="' + R.texto(x.enlace) + 'tomo">Lo tomo</a><a class="boton secundario" href="' + R.texto(x.enlace) + 'no">No puedo, pasalo a otro</a>' : "") +

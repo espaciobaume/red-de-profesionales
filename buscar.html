@@ -57,21 +57,23 @@
     <!-- Paso 1: tipo -->
     <section id="paso-1" data-pantalla hidden>
       <button class="volver" type="button" data-ir="bienvenida">‹ Volver</button>
-      <p class="avance">Paso 1 de 3</p>
+      <div class="indicador-pasos"><p class="avance">Paso 1 de 3</p><ol aria-hidden="true"><li aria-current="step">Tipo</li><li>Profesional</li><li>Tus datos</li></ol></div>
       <h1>¿Qué tipo de profesional buscás?</h1>
       <div id="lista-tipos"></div>
-      <button class="opcion" type="button" id="no-se">
-        <span class="titulo">No sé cuál elegir</span>
-        <span class="detalle">Te sugerimos empezar por Psicología.</span>
+      <button class="opcion con-icono" type="button" id="no-se">
+        <span class="icono-circulo" data-icono="No sé"></span>
+        <span><span class="titulo">No sé cuál elegir</span>
+        <span class="detalle">Te sugerimos empezar por Psicología.</span></span>
       </button>
     </section>
 
     <!-- Paso 2: profesional -->
     <section id="paso-2" data-pantalla hidden>
       <button class="volver" type="button" id="volver-paso-1">‹ Volver</button>
-      <p class="avance">Paso 2 de 3</p>
+      <div class="indicador-pasos"><p class="avance">Paso 2 de 3</p><ol aria-hidden="true"><li class="hecho">Tipo</li><li aria-current="step">Profesional</li><li>Tus datos</li></ol></div>
       <h1>Elegí un profesional</h1>
       <p class="bajada" id="bajada-paso-2">Todas estas personas tienen lugar para pacientes nuevos.</p>
+      <p class="cargando-texto" id="cargando-profesionales" role="status" hidden>Buscando profesionales con lugar…</p>
       <ul class="lista-profesionales" id="lista-profesionales"></ul>
       <div id="sin-profesionales" hidden>
         <p>Ahora no hay profesionales de este tipo con lugar.</p>
@@ -84,10 +86,19 @@
     <!-- Paso 3: datos -->
     <section id="paso-3" data-pantalla hidden>
       <button class="volver" type="button" data-ir="paso-2">‹ Volver</button>
-      <p class="avance">Paso 3 de 3</p>
+      <div class="indicador-pasos"><p class="avance">Paso 3 de 3</p><ol aria-hidden="true"><li class="hecho">Tipo</li><li class="hecho">Profesional</li><li aria-current="step">Tus datos</li></ol></div>
       <h1>Tus datos para que te contacten</h1>
 
+      <div class="resumen-eleccion">
+        <p id="resumen-eleccion"></p>
+        <button class="volver" type="button" data-ir="paso-2">Cambiar</button>
+      </div>
+
       <form id="form-datos" novalidate>
+        <div class="errores-resumen" id="errores-resumen" tabindex="-1" hidden>
+          <h2 id="titulo-errores"></h2>
+          <ul id="lista-errores"></ul>
+        </div>
         <div class="campo">
           <label for="nombre">Tu nombre y apellido</label>
           <input type="text" id="nombre" name="nombre" autocomplete="name"
@@ -134,6 +145,7 @@
     <!-- Confirmación -->
     <section id="listo" data-pantalla hidden>
       <div class="aviso ok">
+        <p class="icono-circulo" data-icono="Aceptado" style="background:#e7f4ec;color:#1e6b3a"></p>
         <h1 id="titulo-listo">Listo, tu pedido fue enviado.</h1>
         <p id="texto-listo"></p>
       </div>
@@ -182,6 +194,7 @@
   <script src="js/config.js"></script>
   <script src="js/demo.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/iconos.js"></script>
   <script src="js/comun.js"></script>
   <script src="js/buscar.js"></script>
 </body>

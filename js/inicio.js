@@ -10,9 +10,10 @@
       const tipos = await window.RDP_API.tipos();
       if (!tipos || !tipos.length) return;
       lista.innerHTML = tipos.map(t =>
-        '<li><a href="buscar.html?tipo=' + encodeURIComponent(t.tipo) + '">' +
-        '<span class="titulo">' + R.texto(t.tipo) + "</span>" +
-        '<span class="detalle">' + R.texto(t.explicacion) + "</span></a></li>").join("");
+        '<li><a class="con-icono" href="buscar.html?tipo=' + encodeURIComponent(t.tipo) + '">' +
+        '<span class="icono-circulo">' + (window.RDP_ICONO ? RDP_ICONO(t.tipo) : "") + "</span>" +
+        '<span><span class="titulo">' + R.texto(t.tipo) + "</span>" +
+        '<span class="detalle">' + R.texto(t.explicacion) + "</span></span></a></li>").join("");
     } catch (e) { /* se queda el enlace general */ }
   });
 })();

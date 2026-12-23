@@ -77,7 +77,17 @@
 
   window.RDP = { parametro, mostrarPantalla, texto, fechaEnPalabras };
 
+  // Pone los íconos donde haya data-icono (siempre decorativos)
+  function iconos(raiz) {
+    if (!window.RDP_ICONO) return;
+    (raiz || document).querySelectorAll("[data-icono]").forEach(el => {
+      if (!el.innerHTML) el.innerHTML = window.RDP_ICONO(el.dataset.icono);
+    });
+  }
+  window.RDP.iconos = iconos;
+
   document.addEventListener("DOMContentLoaded", () => {
+    iconos();
     avisoModoPrueba();
     completarAyuda();
     publicidad();

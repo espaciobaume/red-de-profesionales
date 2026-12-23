@@ -33,14 +33,46 @@
 
   <main id="principal">
     <section class="franja" aria-labelledby="titulo-inicio">
-      <div class="interior">
+      <div class="interior con-ilustracion">
+        <div>
         <h1 id="titulo-inicio">Encontrá un profesional de salud mental cerca tuyo</h1>
         <p class="bajada">Si el hospital no tiene lugar para atenderte, te ayudamos a encontrar a alguien de la red. Son 3 pasos cortos.</p>
         <div class="acciones">
           <a class="boton" href="buscar.html">Busco un profesional</a>
           <a class="boton secundario" href="pedido.html">Quiero ver cómo va mi pedido</a>
         </div>
+        </div>
+        <svg class="ilustracion" viewBox="0 0 400 300" aria-hidden="true" focusable="false">
+          <circle cx="200" cy="150" r="140" fill="#dce7f3"/>
+          <circle cx="300" cy="80" r="46" fill="#cfe8e2"/>
+          <g stroke="#1d4e89" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" fill="none">
+            <path d="M200 160 L95 90"/><path d="M200 160 L310 95"/><path d="M200 160 L105 235"/><path d="M200 160 L300 230"/>
+          </g>
+          <rect x="160" y="115" width="80" height="90" rx="10" fill="#ffffff" stroke="#0f2d52" stroke-width="4"/>
+          <rect x="190" y="128" width="20" height="20" rx="3" fill="#0b6e5f"/>
+          <path d="M200 131v14M193 138h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <rect x="185" y="172" width="30" height="33" rx="4" fill="#dce7f3" stroke="#0f2d52" stroke-width="3"/>
+          <g fill="#ffffff" stroke="#0f2d52" stroke-width="4">
+            <circle cx="95" cy="90" r="30"/><circle cx="310" cy="95" r="30"/><circle cx="105" cy="235" r="30"/><circle cx="300" cy="230" r="30"/>
+          </g>
+          <g fill="#1d4e89">
+            <circle cx="95" cy="82" r="9"/><path d="M77 108a18 14 0 0 1 36 0z"/>
+            <circle cx="310" cy="87" r="9"/><path d="M292 113a18 14 0 0 1 36 0z"/>
+          </g>
+          <g fill="#0b6e5f">
+            <circle cx="105" cy="227" r="9"/><path d="M87 253a18 14 0 0 1 36 0z"/>
+            <circle cx="300" cy="222" r="9"/><path d="M282 248a18 14 0 0 1 36 0z"/>
+          </g>
+        </svg>
       </div>
+    </section>
+
+    <section class="ancho" aria-label="Por qué confiar en la red">
+      <ul class="confianza">
+        <li><span class="icono-circulo" data-icono="Verificado"></span><span><strong>Matrículas verificadas</strong>Revisamos cada matrícula en el registro del Ministerio de Salud.</span></li>
+        <li><span class="icono-circulo" data-icono="Mensaje"></span><span><strong>Te avisamos cada paso</strong>Por WhatsApp y por correo, con tu número de pedido.</span></li>
+        <li><span class="icono-circulo" data-icono="Gratis"></span><span><strong>Usar la red no tiene costo</strong>La consulta la acordás directamente con el profesional.</span></li>
+      </ul>
     </section>
 
     <section class="ancho" aria-labelledby="titulo-tipos">
@@ -111,6 +143,7 @@
   <script src="js/config.js"></script>
   <script src="js/demo.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/iconos.js"></script>
   <script src="js/comun.js"></script>
   <script src="js/inicio.js"></script>
 </body>
