@@ -10,8 +10,24 @@
 <body>
   <a class="saltar" href="#principal">Ir al contenido</a>
 
-  <header class="marca">
-    <div class="contenedor"><a href="index.html">Red de Profesionales</a></div>
+  <header class="sitio">
+    <div class="interior">
+      <a class="marca-sitio" href="index.html">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <rect width="36" height="36" rx="9" fill="#1d4e89"/>
+          <circle cx="11" cy="12" r="4" fill="#fff"/><circle cx="25" cy="12" r="4" fill="#fff"/><circle cx="18" cy="25" r="4" fill="#fff"/>
+          <path d="M11 12L18 25L25 12" stroke="#fff" stroke-width="2" fill="none"/>
+        </svg>
+        Red de Profesionales
+      </a>
+      <nav class="accesos" aria-label="Accesos principales">
+        <ul>
+          <li><a href="buscar.html" aria-current="page">Buscar un profesional</a></li>
+          <li><a href="pedido.html">Ver mi pedido</a></li>
+          <li><a href="profesional.html">Soy profesional</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
   <main id="principal" class="contenedor">
@@ -52,7 +68,7 @@
 
     <!-- Paso 2: profesional -->
     <section id="paso-2" data-pantalla hidden>
-      <button class="volver" type="button" data-ir="paso-1">‹ Volver</button>
+      <button class="volver" type="button" id="volver-paso-1">‹ Volver</button>
       <p class="avance">Paso 2 de 3</p>
       <h1>Elegí un profesional</h1>
       <p class="bajada" id="bajada-paso-2">Todas estas personas tienen lugar para pacientes nuevos.</p>
@@ -60,7 +76,7 @@
       <div id="sin-profesionales" hidden>
         <p>Ahora no hay profesionales de este tipo con lugar.</p>
         <p>Podés elegir otro tipo, o dejarnos tus datos y te avisamos cuando haya lugar.</p>
-        <button class="boton" type="button" data-ir="paso-1">Elegir otro tipo</button>
+        <button class="boton" type="button" id="otro-tipo">Elegir otro tipo</button>
         <button class="boton secundario" type="button" id="dejar-datos">Dejar mis datos</button>
       </div>
     </section>
@@ -96,7 +112,7 @@
         </div>
 
         <div class="campo">
-          <label for="mail">Tu mail (si tenés)</label>
+          <label for="mail">Tu correo electrónico (si tenés)</label>
           <input type="email" id="mail" name="mail" autocomplete="email"
                  aria-describedby="error-mail">
           <span class="error-campo" id="error-mail" aria-live="polite"></span>
@@ -137,6 +153,31 @@
       </div>
     </details>
   </main>
+
+  <footer class="sitio">
+    <div class="interior">
+      <div>
+        <h2>Para pacientes</h2>
+        <ul>
+          <li><a href="buscar.html">Buscar un profesional</a></li>
+          <li><a href="pedido.html">Ver cómo va mi pedido</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Para profesionales</h2>
+        <ul>
+          <li><a href="profesional.html">Sumarme a la red</a></li>
+          <li><a href="profesional.html">Ingresar</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>La red</h2>
+        <p>Conecta al hospital con profesionales de salud mental de la zona.</p>
+        <p>No cobramos por paciente derivado.</p>
+      </div>
+      <p class="legal">Esta red no reemplaza la atención de urgencia. Ante una emergencia, llamá al 107 o acercate a la guardia del hospital.</p>
+    </div>
+  </footer>
 
   <script src="js/config.js"></script>
   <script src="js/demo.js"></script>

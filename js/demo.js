@@ -23,13 +23,13 @@ window.RDP_DEMO = {
     { id: "p1", hospital: "belgrano", tipo: "Psicología", nombre: "Laura Gómez", comoSeMuestra: "Psicóloga",
       modalidad: "Presencial", zona: "Centro", edades: "Adultos y adolescentes", tieneLugar: true },
     { id: "p2", hospital: "belgrano", tipo: "Psicología", nombre: "Martín Ruiz", comoSeMuestra: "Psicólogo",
-      modalidad: "Presencial y online", zona: "Barrio Parque", edades: "Adultos", tieneLugar: true },
+      modalidad: "Presencial y a distancia", zona: "Barrio Parque", edades: "Adultos", tieneLugar: true },
     { id: "p3", hospital: "belgrano", tipo: "Psicología", nombre: "Sofía Herrera", comoSeMuestra: "Psicóloga",
-      modalidad: "Online", zona: "Atiende por videollamada", edades: "Niñas, niños y adolescentes", tieneLugar: false },
+      modalidad: "A distancia", zona: "Atiende por videollamada", edades: "Niñas, niños y adolescentes", tieneLugar: false },
     { id: "p4", hospital: "belgrano", tipo: "Psicopedagogía", nombre: "Carla Medina", comoSeMuestra: "Psicopedagoga",
       modalidad: "Presencial", zona: "Centro", edades: "Niñas y niños", tieneLugar: true },
     { id: "p5", hospital: "belgrano", tipo: "Psiquiatría", nombre: "Diego Paredes", comoSeMuestra: "Psiquiatra",
-      modalidad: "Presencial y online", zona: "Centro", edades: "Adultos", tieneLugar: true }
+      modalidad: "Presencial y a distancia", zona: "Centro", edades: "Adultos", tieneLugar: true }
   ],
 
   // Pedido de ejemplo para probar el seguimiento: DNI 30123456 y número 4217.

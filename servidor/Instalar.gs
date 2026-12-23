@@ -286,7 +286,7 @@ function crearFormulario_(red, carpeta) {
     .setChoiceValues(["Niñas y niños", "Adolescentes", "Adultos", "Adultos mayores"]).setRequired(true);
 
   form.addMultipleChoiceItem().setTitle("Modalidad")
-    .setChoiceValues(["Presencial", "Online", "Presencial y online"]).setRequired(true);
+    .setChoiceValues(["Presencial", "A distancia (videollamada)", "Presencial y a distancia"]).setRequired(true);
 
   form.addTextItem().setTitle("Lugar de atención")
     .setHelpText("Dirección o barrio. Dejalo vacío si atendés solo online.");

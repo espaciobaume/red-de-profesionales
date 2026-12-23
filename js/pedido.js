@@ -89,7 +89,7 @@
       const p = await api.estadoPedido({ token: token }).catch(() => null);
       if (p) { mostrarEstado(p); return; }
       document.getElementById("error-busqueda").textContent =
-        "Este link ya no funciona. Podés buscar tu pedido con tu DNI y tu número.";
+        "Este enlace ya no funciona. Podés buscar tu pedido con tu DNI y tu número.";
     }
   });
 })();

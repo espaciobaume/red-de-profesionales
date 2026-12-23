@@ -34,6 +34,15 @@
       prepararPaso3();
     });
     document.getElementById("form-datos").addEventListener("submit", enviar);
+    document.getElementById("volver-paso-1").addEventListener("click", mostrarTipos);
+    document.getElementById("otro-tipo").addEventListener("click", mostrarTipos);
+
+    // Si viene desde el inicio con un tipo elegido, va directo al paso 2
+    const tipoInicial = R.parametro("tipo");
+    if (tipoInicial) {
+      const tipos = await api.tipos();
+      if (tipos.some(t => t.tipo === tipoInicial)) { elegirTipo(tipoInicial); return; }
+    }
     R.mostrarPantalla("bienvenida");
   }
 
@@ -78,7 +87,7 @@
       li.innerHTML =
         '<div class="fila">' + foto + "<div>" +
         "<h3>" + R.texto(nombreCompleto) + "</h3>" +
-        "<p>" + R.texto(p.modalidad) + " · " + R.texto(p.zona) + "</p>" +
+        "<p>" + R.texto(enEspanol(p.modalidad)) + " · " + R.texto(p.zona) + "</p>" +
         "<p>Atiende " + R.texto(String(p.edades).toLowerCase()) + "</p>" +
         "</div></div>";
       const b = document.createElement("button");
@@ -96,6 +105,12 @@
     });
 
     R.mostrarPantalla("paso-2");
+  }
+
+  // "Online" viene de respuestas viejas del formulario: se muestra en español
+  function enEspanol(modalidad) {
+    return String(modalidad || "").replace(/online/gi, "a distancia")
+      .replace(/^a distancia/, "A distancia");
   }
 
   // ---------- Paso 3 ----------
@@ -131,7 +146,7 @@
       errores.whatsapp = "Revisá el número: tiene que tener 10 números, contando la característica.";
 
     if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))
-      errores.mail = "Revisá el mail: tiene que tener una @ y un punto. Si no tenés mail, dejalo vacío.";
+      errores.mail = "Revisá el correo: tiene que tener una @ y un punto. Si no tenés correo, dejalo vacío.";
 
     if (!acepto) errores.acepto = "Para enviar el pedido, marcá la casilla de arriba.";
 
@@ -188,7 +203,7 @@
     if (elegido.profesional) {
       document.getElementById("texto-listo").textContent =
         "Lo enviamos a " + elegido.profesional.nombre + ". Te va a contactar en las próximas 24 horas. " +
-        "Te mandamos los detalles por WhatsApp y por mail.";
+        "Te mandamos los detalles por WhatsApp y por correo electrónico.";
     } else {
       document.getElementById("texto-listo").textContent =
         "Apenas un profesional tenga lugar, le pasamos tu pedido. Te avisamos por WhatsApp.";

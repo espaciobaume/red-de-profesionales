@@ -337,3 +337,190 @@ footer.pie { color: var(--texto-suave); font-size: .95rem; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* =========================================================
+   Diseño general (inspirado en sitios de salud de referencia:
+   barra superior simple, franja de bienvenida, accesos directos,
+   tarjetas y pie con enlaces agrupados). Todo en fuentes del sistema:
+   no se cargan fuentes ni scripts de terceros.
+   ========================================================= */
+:root {
+  --azul-noche: #0f2d52;      /* títulos y pie: 13,9 a 1 sobre blanco */
+  --franja: #edf3f9;          /* fondo de la franja: el texto oscuro sigue en más de 13 a 1 */
+  --linea: #c9d3de;
+}
+
+h1, h2, .titulo-franja {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--azul-noche);
+  font-weight: 700;
+}
+
+/* Barra superior */
+header.sitio {
+  border-bottom: 1px solid var(--linea);
+  background: var(--fondo);
+}
+header.sitio .interior {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: .5rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+}
+.marca-sitio {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 48px;
+  color: var(--azul-noche);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.marca-sitio svg { flex: 0 0 auto; }
+nav.accesos ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.25rem;
+}
+nav.accesos a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 700;
+  color: var(--primario);
+}
+nav.accesos a[aria-current="page"] { color: var(--azul-noche); text-decoration-thickness: 3px; }
+
+/* Franja de bienvenida (inicio) y franja de título (páginas internas) */
+.franja {
+  background: var(--franja);
+  border-bottom: 1px solid var(--linea);
+}
+.franja .interior {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem;
+}
+.franja h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 .75rem; max-width: 32ch; }
+.franja .bajada { font-size: 1.15rem; max-width: 46ch; color: var(--texto); }
+.franja .acciones { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin-top: 1.5rem; }
+.franja .acciones .boton { width: auto; margin: 0; padding-left: 1.75rem; padding-right: 1.75rem; }
+
+/* Contenido ancho del inicio */
+.ancho { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem; }
+.ancho h2 { font-size: 1.6rem; margin-top: .5rem; }
+
+/* Accesos por tipo de profesional */
+.lista-tipos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+.lista-tipos a {
+  display: block;
+  height: 100%;
+  min-height: 72px;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  color: var(--texto);
+  text-decoration: none;
+}
+.lista-tipos a:hover { border-color: var(--primario); background: var(--fondo-suave); }
+.lista-tipos .titulo { display: block; font-weight: 700; color: var(--primario); font-size: 1.1rem; text-decoration: underline; text-underline-offset: 3px; }
+.lista-tipos .detalle { display: block; color: var(--texto-suave); margin-top: .2rem; }
+
+/* Pasos de "Cómo funciona" */
+.pasos {
+  list-style: none;
+  counter-reset: paso;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem;
+}
+.pasos li {
+  counter-increment: paso;
+  padding: 1.25rem;
+  border-top: 4px solid var(--primario);
+  background: var(--fondo-suave);
+  border-radius: 0 0 var(--radio) var(--radio);
+}
+.pasos li::before {
+  content: "Paso " counter(paso);
+  display: block;
+  font-weight: 700;
+  color: var(--texto-suave);
+  margin-bottom: .25rem;
+}
+.pasos h3 { margin: 0 0 .35rem; font-size: 1.15rem; color: var(--azul-noche); }
+.pasos p { margin: 0; }
+
+/* Recuadro para profesionales */
+.recuadro {
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 48rem) {
+  .recuadro { grid-template-columns: 1fr auto; align-items: center; }
+  .recuadro .boton { width: auto; margin: 0; padding-left: 1.75rem; padding-right: 1.75rem; }
+}
+.recuadro h2 { margin: 0 0 .35rem; }
+.recuadro p { margin: 0; }
+
+/* Pie con enlaces agrupados */
+footer.sitio {
+  background: var(--azul-noche);
+  color: #ffffff;           /* 13,9 a 1 */
+  margin-top: 3rem;
+}
+footer.sitio .interior {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.5rem;
+}
+footer.sitio h2 {
+  font-family: inherit;
+  color: #ffffff;
+  font-size: 1.05rem;
+  margin: 0 0 .5rem;
+}
+footer.sitio ul { list-style: none; margin: 0; padding: 0; }
+footer.sitio a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffffff;
+}
+footer.sitio p { margin: 0 0 .5rem; color: #e6edf5; } /* 11,8 a 1 sobre el azul */
+footer.sitio :focus-visible { outline-color: #ffd27a; } /* foco visible sobre fondo oscuro */
+footer.sitio .legal {
+  grid-column: 1 / -1;
+  border-top: 1px solid #3d5778;
+  padding-top: 1rem;
+  font-size: .95rem;
+}
+
+/* La publicidad queda arriba del pie, separada y rotulada */
+aside.publicidad { margin-top: 2rem; }
+
+aside.publicidad .contenedor { max-width: 72rem; }

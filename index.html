@@ -4,53 +4,114 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Red de Profesionales de salud mental</title>
-  <meta name="claude:search" content="Prototipo accesible de una red que conecta un hospital con profesionales privados de salud mental. El paciente elige un tipo de profesional, elige a una persona con lugar y deja sus datos en tres pasos; después sigue su pedido con un número de 4 cifras. Botones grandes, letra grande y datos inventados en modo de prueba.">
-  <!-- claude:search solo describe el prototipo publicado como artifact -->
-
+  <meta name="claude:search" content="Sitio accesible de una red que conecta un hospital con profesionales privados de salud mental. El paciente elige un tipo de profesional, elige a una persona con lugar y deja sus datos en tres pasos; después sigue su pedido con un número de 4 cifras. Letra grande, botones grandes y todo en español.">
   <meta name="description" content="Te ayudamos a encontrar un profesional de salud mental cerca tuyo.">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
   <a class="saltar" href="#principal">Ir al contenido</a>
 
-  <header class="marca">
-    <div class="contenedor"><a href="index.html">Red de Profesionales</a></div>
+  <header class="sitio">
+    <div class="interior">
+      <a class="marca-sitio" href="index.html">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <rect width="36" height="36" rx="9" fill="#1d4e89"/>
+          <circle cx="11" cy="12" r="4" fill="#fff"/><circle cx="25" cy="12" r="4" fill="#fff"/><circle cx="18" cy="25" r="4" fill="#fff"/>
+          <path d="M11 12L18 25L25 12" stroke="#fff" stroke-width="2" fill="none"/>
+        </svg>
+        Red de Profesionales
+      </a>
+      <nav class="accesos" aria-label="Accesos principales">
+        <ul>
+          <li><a href="buscar.html">Buscar un profesional</a></li>
+          <li><a href="pedido.html">Ver mi pedido</a></li>
+          <li><a href="profesional.html">Soy profesional</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
-  <main id="principal" class="contenedor">
-    <h1>Red de Profesionales de salud mental</h1>
-    <p class="bajada">Te ayudamos a encontrar un profesional cerca tuyo.</p>
-
-    <!-- Tres opciones grandes, cada una con su explicación -->
-    <a class="opcion" href="buscar.html">
-      <span class="titulo">Busco un profesional</span>
-      <span class="detalle">Si te mandaron del hospital.</span>
-    </a>
-    <a class="opcion" href="pedido.html">
-      <span class="titulo">Quiero ver cómo va mi pedido</span>
-      <span class="detalle">Si ya hiciste un pedido.</span>
-    </a>
-    <a class="opcion" href="profesional.html">
-      <span class="titulo">Soy profesional</span>
-      <span class="detalle">Para sumarte a la red o ingresar.</span>
-    </a>
-
-    <details class="ayuda">
-      <summary>¿Necesitás ayuda?</summary>
-      <div class="contenido">
-        <p>Si te mandaron del hospital, tocá <strong>Busco un profesional</strong>. Son 3 pasos cortos.</p>
-        <p>Podés pedirle ayuda a la persona que te dio el código en el hospital.</p>
-        <p data-mail-ayuda></p>
+  <main id="principal">
+    <section class="franja" aria-labelledby="titulo-inicio">
+      <div class="interior">
+        <h1 id="titulo-inicio">Encontrá un profesional de salud mental cerca tuyo</h1>
+        <p class="bajada">Si el hospital no tiene lugar para atenderte, te ayudamos a encontrar a alguien de la red. Son 3 pasos cortos.</p>
+        <div class="acciones">
+          <a class="boton" href="buscar.html">Busco un profesional</a>
+          <a class="boton secundario" href="pedido.html">Quiero ver cómo va mi pedido</a>
+        </div>
       </div>
-    </details>
+    </section>
+
+    <section class="ancho" aria-labelledby="titulo-tipos">
+      <h2 id="titulo-tipos">Elegí por tipo de profesional</h2>
+      <p class="bajada">Si no sabés cuál elegir, empezá por Psicología.</p>
+      <ul class="lista-tipos" id="tipos-inicio">
+        <li><a href="buscar.html"><span class="titulo">Ver todos los tipos</span><span class="detalle">Te ayudamos a elegir.</span></a></li>
+      </ul>
+    </section>
+
+    <section class="ancho" aria-labelledby="titulo-como">
+      <h2 id="titulo-como">Cómo funciona</h2>
+      <ol class="pasos">
+        <li><h3>Elegís el tipo de profesional</h3><p>Psicología, psiquiatría, psicopedagogía y otros.</p></li>
+        <li><h3>Elegís a una persona con lugar</h3><p>Solo te mostramos profesionales con lugar esta semana.</p></li>
+        <li><h3>Dejás tus datos</h3><p>Te contacta en las próximas 24 horas. Te avisamos cada paso por WhatsApp.</p></li>
+      </ol>
+    </section>
+
+    <section class="ancho" aria-labelledby="titulo-prof">
+      <div class="recuadro">
+        <div>
+          <h2 id="titulo-prof">¿Sos profesional de salud mental?</h2>
+          <p>Sumate a la red y recibí pacientes derivados por el hospital. Verificamos tu matrícula antes de sumarte.</p>
+        </div>
+        <a class="boton" href="profesional.html">Quiero sumarme</a>
+      </div>
+
+      <details class="ayuda">
+        <summary>¿Necesitás ayuda?</summary>
+        <div class="contenido">
+          <p>Si te mandaron del hospital, tocá <strong>Busco un profesional</strong>. Son 3 pasos cortos.</p>
+          <p>Podés pedirle ayuda a la persona que te dio el código en el hospital.</p>
+          <p data-mail-ayuda></p>
+        </div>
+      </details>
+    </section>
   </main>
 
-  <!-- Espacio de publicidad, fijo al pie -->
+  <!-- Espacio de publicidad, fijo arriba del pie -->
   <div data-publicidad></div>
+
+  <footer class="sitio">
+    <div class="interior">
+      <div>
+        <h2>Para pacientes</h2>
+        <ul>
+          <li><a href="buscar.html">Buscar un profesional</a></li>
+          <li><a href="pedido.html">Ver cómo va mi pedido</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Para profesionales</h2>
+        <ul>
+          <li><a href="profesional.html">Sumarme a la red</a></li>
+          <li><a href="profesional.html">Ingresar</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>La red</h2>
+        <p>Conecta al hospital con profesionales de salud mental de la zona.</p>
+        <p>No cobramos por paciente derivado.</p>
+      </div>
+      <p class="legal">Esta red no reemplaza la atención de urgencia. Ante una emergencia, llamá al 107 o acercate a la guardia del hospital.</p>
+    </div>
+  </footer>
 
   <script src="js/config.js"></script>
   <script src="js/demo.js"></script>
   <script src="js/api.js"></script>
   <script src="js/comun.js"></script>
+  <script src="js/inicio.js"></script>
 </body>
 </html>

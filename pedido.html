@@ -10,8 +10,24 @@
 <body>
   <a class="saltar" href="#principal">Ir al contenido</a>
 
-  <header class="marca">
-    <div class="contenedor"><a href="index.html">Red de Profesionales</a></div>
+  <header class="sitio">
+    <div class="interior">
+      <a class="marca-sitio" href="index.html">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <rect width="36" height="36" rx="9" fill="#1d4e89"/>
+          <circle cx="11" cy="12" r="4" fill="#fff"/><circle cx="25" cy="12" r="4" fill="#fff"/><circle cx="18" cy="25" r="4" fill="#fff"/>
+          <path d="M11 12L18 25L25 12" stroke="#fff" stroke-width="2" fill="none"/>
+        </svg>
+        Red de Profesionales
+      </a>
+      <nav class="accesos" aria-label="Accesos principales">
+        <ul>
+          <li><a href="buscar.html">Buscar un profesional</a></li>
+          <li><a href="pedido.html" aria-current="page">Ver mi pedido</a></li>
+          <li><a href="profesional.html">Soy profesional</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
   <main id="principal" class="contenedor">
@@ -57,12 +73,37 @@
     <details class="ayuda">
       <summary>¿Necesitás ayuda?</summary>
       <div class="contenido">
-        <p>El número de pedido está en el WhatsApp y en el mail que te mandamos cuando hiciste el pedido.</p>
+        <p>El número de pedido está en el WhatsApp y en el correo que te mandamos cuando hiciste el pedido.</p>
         <p>En esos mensajes también hay un botón <strong>Ver cómo va mi pedido</strong> que te trae directo acá.</p>
         <p data-mail-ayuda></p>
       </div>
     </details>
   </main>
+
+  <footer class="sitio">
+    <div class="interior">
+      <div>
+        <h2>Para pacientes</h2>
+        <ul>
+          <li><a href="buscar.html">Buscar un profesional</a></li>
+          <li><a href="pedido.html">Ver cómo va mi pedido</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Para profesionales</h2>
+        <ul>
+          <li><a href="profesional.html">Sumarme a la red</a></li>
+          <li><a href="profesional.html">Ingresar</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>La red</h2>
+        <p>Conecta al hospital con profesionales de salud mental de la zona.</p>
+        <p>No cobramos por paciente derivado.</p>
+      </div>
+      <p class="legal">Esta red no reemplaza la atención de urgencia. Ante una emergencia, llamá al 107 o acercate a la guardia del hospital.</p>
+    </div>
+  </footer>
 
   <script src="js/config.js"></script>
   <script src="js/demo.js"></script>

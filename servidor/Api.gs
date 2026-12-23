@@ -276,9 +276,9 @@ function doGet(e) {
 
   const ss = PED();
   const p = leer_(ss, "Pedidos").find(x => x.token_profesional && x.token_profesional === q.t);
-  if (!p) return pagina_("Este link ya no funciona", "<p>Puede que el pedido ya haya pasado a otra persona o esté cerrado. No tenés que hacer nada.</p>");
+  if (!p) return pagina_("Este enlace ya no funciona", "<p>Puede que el pedido ya haya pasado a otra persona o esté cerrado. No tenés que hacer nada.</p>");
   const prof = buscarProfesional_(p.profesional_actual);
-  if (!prof) return pagina_("Este link ya no funciona", "<p>No tenés que hacer nada.</p>");
+  if (!prof) return pagina_("Este enlace ya no funciona", "<p>No tenés que hacer nada.</p>");
   const hospital = apiHospital_(p.codigo_hospital);
 
   if (q.a === "tomo") {
@@ -315,13 +315,13 @@ function doGet(e) {
 
   if (q.a === "derivar") {
     const colega = buscarProfesional_(q.c);
-    if (!colega) return pagina_("No encontramos a esa persona", "<p>Volvé al mail y probá de nuevo.</p>");
+    if (!colega) return pagina_("No encontramos a esa persona", "<p>Volvé al correo y probá de nuevo.</p>");
     pasarAlSiguiente_(p, prof, hospital, "Derivado a colega", colega);
     return pagina_("Listo, se lo pasamos a " + esc_(nombreProfesional_(colega)) + ".",
       "<p>Le avisamos ahora. Tiene que aceptarlo. No tenés que hacer nada más.</p>");
   }
 
-  return pagina_("Este link no es válido", "<p>No tenés que hacer nada.</p>");
+  return pagina_("Este enlace no es válido", "<p>No tenés que hacer nada.</p>");
 }
 
 // Pasa el pedido al siguiente con lugar (o a un colega elegido)
@@ -461,9 +461,9 @@ function avisarAdminValidar_(h, d) {
 function validacion_(q) {
   const ss = RED();
   const p = leer_(ss, "Profesionales").find(x => x.validacion_token && x.validacion_token === q.v);
-  if (!p) return pagina_("Este link ya no funciona", "<p>Puede que ya lo hayas usado, o que el profesional haya corregido sus datos (en ese caso te llegó un mail nuevo).</p>");
+  if (!p) return pagina_("Este enlace ya no funciona", "<p>Puede que ya lo hayas usado, o que el profesional haya corregido sus datos (en ese caso te llegó un correo nuevo).</p>");
   const h = leer_(ss, "Hospitales").find(x => x.codigo === q.h);
-  if (!h) return pagina_("Este link no es válido", "<p>No tenés que hacer nada.</p>");
+  if (!h) return pagina_("Este enlace no es válido", "<p>No tenés que hacer nada.</p>");
   const nombre = p.nombre + " · " + p.como_se_muestra;
   const ahora = new Date();
 
@@ -477,11 +477,11 @@ function validacion_(q) {
     return pagina_("Listo, la matrícula quedó validada.",
       "<p>¿Aprobás a <strong>" + esc_(nombre) + "</strong> en la red del " + esc_(h.nombre) + "?</p>" +
       boton_("Sí, aprobar", urlApp_() + "?v=" + q.v + "&h=" + h.codigo + "&a=aprobar") +
-      "<p>Si preferís esperar, podés cerrar esta página. El mail sigue sirviendo.</p>");
+      "<p>Si preferís esperar, podés cerrar esta página. El correo sigue sirviendo.</p>");
   }
 
   if (q.a === "aprobar") {
-    if (p.validacion_estado !== "Validado") return pagina_("Primero hay que validar la matrícula", "<p>Volvé al mail y tocá Validado.</p>");
+    if (p.validacion_estado !== "Validado") return pagina_("Primero hay que validar la matrícula", "<p>Volvé al correo y tocá Validado.</p>");
     const ph = leer_(ss, "Profesional_Hospital").find(x => x.mail_profesional === p.mail_google && x.codigo_hospital === h.codigo);
     if (ph && ph.estado !== "Activo") {
       actualizar_(ss, "Profesional_Hospital", ph._fila, { estado: "Activo", fecha_decision: ahora, aprobado_por: h.mail_admin });
@@ -493,7 +493,7 @@ function validacion_(q) {
           "<p>Los lunes te vamos a preguntar si tenés lugar para pacientes nuevos. Mientras no respondas, no te mandamos pacientes.</p>")
       });
     }
-    return pagina_("Listo, " + String(p.nombre).split(" ")[0] + " ya es parte de la red.", "<p>Le avisamos por mail. No tenés que hacer nada más.</p>");
+    return pagina_("Listo, " + String(p.nombre).split(" ")[0] + " ya es parte de la red.", "<p>Le avisamos por correo electrónico. No tenés que hacer nada más.</p>");
   }
 
   if (q.a === "nocoincide") {
@@ -509,8 +509,19 @@ function validacion_(q) {
         (p.link_edicion ? boton_("Corregir mis datos", p.link_edicion) : "") +
         "<p>Si están bien, puede que tu matrícula no esté cargada en REFEPS. En ese caso, consultá en tu colegio profesional.</p>")
     });
-    return pagina_("Listo, le avisamos que revise sus datos.", "<p>Si los corrige, te llega un mail nuevo para verificar.</p>");
+    return pagina_("Listo, le avisamos que revise sus datos.", "<p>Si los corrige, te llega un correo nuevo para verificar.</p>");
   }
+}
+
+// Se corre UNA vez: deja las opciones del formulario solo en español
+function actualizarFormulario() {
+  const form = FormApp.openById(PropertiesService.getScriptProperties().getProperty("ID_FORMULARIO"));
+  form.getItems(FormApp.ItemType.MULTIPLE_CHOICE).forEach(it => {
+    if (it.getTitle() === "Modalidad") {
+      it.asMultipleChoiceItem().setChoiceValues(["Presencial", "A distancia (videollamada)", "Presencial y a distancia"]);
+    }
+  });
+  Logger.log("Formulario actualizado");
 }
 
 // =========================================================
