@@ -148,6 +148,22 @@ function sesion_(rol) {
       .map(h => ({ codigo: h.codigo, nombre: h.nombre, estado: h.estado, admin: h.mail_admin })),
     profesional: null
   };
+  const props = PropertiesService.getScriptProperties();
+  // Enlace del formulario de alta, para que los administradores inviten profesionales
+  if (rol.hospitales.length) {
+    try { r.formularioAlta = FormApp.openById(props.getProperty("ID_FORMULARIO")).getPublishedUrl(); } catch (e) { r.formularioAlta = ""; }
+  }
+  // Atajos solo para superadministradores
+  if (rol.superadmin) {
+    r.herramientas = [
+      ["Planilla de la red (hospitales, profesionales, configuración)", "https://docs.google.com/spreadsheets/d/" + props.getProperty("ID_PLANILLA_RED") + "/edit"],
+      ["Planilla de pedidos (datos de pacientes)", "https://docs.google.com/spreadsheets/d/" + props.getProperty("ID_PLANILLA_PEDIDOS") + "/edit"],
+      ["Editar el formulario de alta", "https://docs.google.com/forms/d/" + props.getProperty("ID_FORMULARIO") + "/edit"],
+      ["Carpeta del proyecto en Drive", "https://drive.google.com/drive/folders/" + props.getProperty("ID_CARPETA")],
+      ["Servidor (Apps Script)", "https://script.google.com/d/" + ScriptApp.getScriptId() + "/edit"],
+      ["Código del sitio (GitHub)", "https://github.com/espaciobaume/red-de-profesionales"]
+    ].map(x => ({ texto: x[0], url: x[1] }));
+  }
   if (rol.profesional && rol.activoEn.length) {
     const p = rol.profesional;
     const disp = ultimaDisponibilidad_(p.mail_google) || {};
@@ -157,7 +173,8 @@ function sesion_(rol) {
       hospitales: hospitales.filter(h => rol.activoEn.indexOf(h.codigo) >= 0).map(h => h.nombre),
       disponibilidad: {
         tieneLugar: disp.tiene_lugar === "Sí", dias: disp.dias_por_semana || "", turnos: disp.turnos_por_semana || "",
-        duracion: disp.duracion_turno || "", actualizado: textoFecha_(disp.actualizado)
+        duracion: disp.duracion_turno || "", actualizado: textoFecha_(disp.actualizado),
+        origen: disp.origen || ""
       },
       // El teléfono del paciente solo se ve si el pedido fue aceptado
       pacientes: pedidos.map(x => ({

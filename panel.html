@@ -54,65 +54,119 @@
     </section>
 
     <section id="tablero" data-pantalla hidden>
-      <h1 id="titulo-tablero">Hola</h1>
-      <p class="bajada" id="correo-tablero"></p>
-
-      <!-- Administración: administradores y superadministradores -->
-      <div id="zona-admin" hidden>
-        <div class="campo" id="campo-hospital">
-          <label for="hospital">Hospital</label>
-          <select id="hospital" class="selector"></select>
+      <!-- Cuenta -->
+      <div class="cuenta">
+        <span class="avatar" id="avatar" aria-hidden="true"></span>
+        <div class="cuenta-texto">
+          <h1 id="titulo-tablero">Hola</h1>
+          <p><span id="rol-tablero" class="insignia e-reasignando"></span> <span id="correo-tablero"></span></p>
         </div>
+        <button class="boton secundario boton-chico" type="button" data-salir>Salir</button>
+      </div>
+
+      <!-- ============ Administración ============ -->
+      <div id="zona-admin" hidden>
+        <div class="cabecera-hospital">
+          <div>
+            <p class="sobretitulo">Estás viendo</p>
+            <h2 id="nombre-hospital-panel" class="titulo-hospital"></h2>
+          </div>
+          <div class="campo" id="campo-hospital">
+            <label for="hospital">Cambiar de hospital</label>
+            <select id="hospital" class="selector"></select>
+          </div>
+        </div>
+
+        <section class="ahora" aria-labelledby="t-ahora">
+          <h2 id="t-ahora">Lo que tenés que hacer ahora</h2>
+          <ul id="lista-ahora" class="lista-ahora"></ul>
+        </section>
 
         <h2 class="visualmente-oculto">Resumen del hospital</h2>
         <ul class="cifras" id="cifras"></ul>
 
-        <nav class="indice" aria-label="Secciones del panel">
-          <ul>
-            <li><a href="#sec-pendientes">Pedidos para sumarse</a></li>
-            <li><a href="#sec-profesionales">Profesionales</a></li>
-            <li><a href="#sec-pedidos">Pedidos de pacientes</a></li>
-            <li><a href="#sec-qr">Código QR</a></li>
-          </ul>
-        </nav>
+        <div class="pestanas" role="tablist" aria-label="Secciones del panel">
+          <button role="tab" id="tab-revisar" aria-controls="sec-pendientes" aria-selected="true">Para revisar <span class="contador" id="c-revisar">0</span></button>
+          <button role="tab" id="tab-red" aria-controls="sec-profesionales" aria-selected="false" tabindex="-1">Profesionales <span class="contador" id="c-red">0</span></button>
+          <button role="tab" id="tab-pedidos" aria-controls="sec-pedidos" aria-selected="false" tabindex="-1">Pedidos <span class="contador" id="c-pedidos">0</span></button>
+          <button role="tab" id="tab-invitar" aria-controls="sec-invitar" aria-selected="false" tabindex="-1">Invitar y QR</button>
+          <button role="tab" id="tab-herramientas" aria-controls="sec-herramientas" aria-selected="false" tabindex="-1" hidden>Herramientas</button>
+        </div>
 
-        <section id="sec-pendientes" aria-labelledby="t-pendientes">
-          <h2 id="t-pendientes">Pedidos para sumarse</h2>
+        <section id="sec-pendientes" role="tabpanel" aria-labelledby="tab-revisar" tabindex="0">
+          <h2 class="titulo-seccion">Profesionales para revisar</h2>
+          <p class="bajada">Verificá la matrícula de cada uno y aprobalo para que los pacientes lo puedan elegir.</p>
           <div id="lista-pendientes"></div>
         </section>
 
-        <section id="sec-profesionales" aria-labelledby="t-profesionales">
-          <h2 id="t-profesionales">Profesionales</h2>
+        <section id="sec-profesionales" role="tabpanel" aria-labelledby="tab-red" tabindex="0" hidden>
+          <h2 class="titulo-seccion">Profesionales de la red</h2>
           <div id="lista-red"></div>
         </section>
 
-        <section id="sec-pedidos" aria-labelledby="t-pedidos">
-          <h2 id="t-pedidos">Pedidos de pacientes</h2>
+        <section id="sec-pedidos" role="tabpanel" aria-labelledby="tab-pedidos" tabindex="0" hidden>
+          <h2 class="titulo-seccion">Pedidos de pacientes</h2>
           <div id="lista-pedidos"></div>
         </section>
 
-        <section id="sec-qr" aria-labelledby="t-qr">
-          <h2 id="t-qr">Código QR</h2>
-          <p>El código lleva a la búsqueda de profesionales de este hospital.</p>
+        <section id="sec-invitar" role="tabpanel" aria-labelledby="tab-invitar" tabindex="0" hidden>
+          <h2 class="titulo-seccion">Invitá profesionales</h2>
+          <p>Compartí este enlace con psicólogos, psiquiatras y otros profesionales de la zona. Lo completan en unos 5 minutos.</p>
+          <div class="caja-enlace">
+            <label for="enlace-alta">Enlace del formulario</label>
+            <input type="text" id="enlace-alta" readonly>
+          </div>
+          <div class="acciones-item">
+            <button class="boton" type="button" id="copiar-alta">Copiar enlace</button>
+            <a class="boton secundario" id="whatsapp-alta" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+            <a class="boton secundario" id="correo-alta" href="#">Enviar por correo</a>
+          </div>
+          <p class="bajada" id="copiado" role="status"></p>
+
+          <h2 class="titulo-seccion">Código QR para pacientes</h2>
+          <p>El código lleva a la búsqueda de profesionales de este hospital. Imprimilo y dejalo en la admisión.</p>
           <p><a id="enlace-buscar" href="#">Abrir la búsqueda de este hospital</a></p>
-          <a class="boton secundario" id="cartel-a4" href="carteles/a4.html">Abrir el cartel A4 para imprimir</a>
-          <a class="boton secundario" id="cartel-chico" href="carteles/chico.html">Abrir el cartel chico para imprimir</a>
+          <div class="acciones-item">
+            <a class="boton" id="cartel-a4" href="carteles/a4.html">Abrir el cartel A4 para imprimir</a>
+            <a class="boton secundario" id="cartel-chico" href="carteles/chico.html">Abrir el cartel chico</a>
+          </div>
+        </section>
+
+        <section id="sec-herramientas" role="tabpanel" aria-labelledby="tab-herramientas" tabindex="0" hidden>
+          <h2 class="titulo-seccion">Herramientas de superadministrador</h2>
+          <p class="bajada">Atajos para corregir datos a mano. Usalos con cuidado: los cambios en las planillas se aplican al momento.</p>
+          <ul class="lista-herramientas" id="lista-herramientas"></ul>
         </section>
       </div>
 
-      <!-- Profesional -->
+      <!-- ============ Profesional ============ -->
       <div id="zona-profesional" hidden>
-        <section aria-labelledby="t-disp">
-          <h2 id="t-disp">Mi disponibilidad</h2>
-          <form id="form-disp" novalidate>
-            <fieldset class="grupo">
-              <legend>¿Tenés lugar para pacientes nuevos?</legend>
-              <label class="opcion-radio"><input type="radio" name="lugar" value="si"> Sí, tengo lugar</label>
-              <label class="opcion-radio"><input type="radio" name="lugar" value="no"> No, no tengo lugar</label>
-            </fieldset>
-            <div id="detalle-lugar" hidden>
+        <h2 class="titulo-seccion separador" id="sep-prof" hidden>Tu actividad como profesional</h2>
+        <section class="ahora" aria-labelledby="t-lugar">
+          <h2 id="t-lugar">¿Tenés lugar para pacientes nuevos esta semana?</h2>
+          <p id="estado-lugar"></p>
+          <div class="acciones-item">
+            <button class="boton" type="button" id="lugar-si">Sí, tengo lugar</button>
+            <button class="boton secundario" type="button" id="lugar-no">No, no tengo lugar</button>
+          </div>
+        </section>
+
+        <section aria-labelledby="t-nuevos" id="bloque-nuevos" hidden>
+          <h2 id="t-nuevos">Pacientes que esperan tu respuesta</h2>
+          <div id="lista-nuevos"></div>
+        </section>
+
+        <section aria-labelledby="t-pacientes">
+          <h2 id="t-pacientes">Mis pacientes</h2>
+          <div id="lista-pacientes"></div>
+        </section>
+
+        <details class="ayuda" id="detalle-disponibilidad">
+          <summary>Contar más sobre mi disponibilidad (opcional)</summary>
+          <div class="contenido">
+            <form id="form-disp" novalidate>
               <fieldset class="grupo">
-                <legend>¿Cuántos días por semana?</legend>
+                <legend>¿Cuántos días por semana tenés lugar?</legend>
                 <div class="fila-opciones" data-nombre="dias" data-valores="1,2,3,4,5"></div>
               </fieldset>
               <fieldset class="grupo">
@@ -123,19 +177,11 @@
                 <legend>¿Cuánto dura cada turno?</legend>
                 <div class="fila-opciones" data-nombre="duracion" data-valores="30 minutos,45 minutos,1 hora"></div>
               </fieldset>
-            </div>
-            <button class="boton" type="submit">Guardar</button>
-            <p class="bajada" id="disp-actualizada"></p>
-          </form>
-        </section>
-
-        <section aria-labelledby="t-pacientes">
-          <h2 id="t-pacientes">Mis pacientes</h2>
-          <div id="lista-pacientes"></div>
-        </section>
+              <button class="boton" type="submit">Guardar</button>
+            </form>
+          </div>
+        </details>
       </div>
-
-      <button class="boton secundario" type="button" data-salir>Salir</button>
     </section>
 
     <details class="ayuda">

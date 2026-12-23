@@ -1,12 +1,19 @@
 /* =========================================================
    Panel: ingreso con Google y vistas por rol.
    El navegador nunca decide permisos: el servidor verifica cada pedido.
+
+   Pensado para que siempre quede claro qué hacer:
+   - "Lo que tenés que hacer ahora" con botones directos.
+   - Cifras que llevan a su sección.
+   - Pestañas con contadores y estados vacíos con una acción.
    ========================================================= */
 (function () {
   const api = window.RDP_API;
   const R = window.RDP;
   const cfg = window.RDP_CONFIG;
+  const I = (n) => (window.RDP_ICONO ? RDP_ICONO(n) : "");
   let sesion = null;
+  let datosHospital = null;
 
   // ---------- Avisos (se anuncian al lector de pantalla) ----------
   function avisar(texto, tipo) {
@@ -14,6 +21,7 @@
     a.className = "aviso " + (tipo || "ok");
     a.textContent = texto;
     a.hidden = false;
+    a.scrollIntoView({ block: "nearest" });
   }
 
   function errorAmable(e) {
@@ -40,6 +48,7 @@
     sessionStorage.removeItem("rdp_token");
     sesion = null;
     if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
+    document.getElementById("aviso-panel").hidden = true;
     R.mostrarPantalla("ingresar");
   }
 
@@ -74,39 +83,64 @@
       return;
     }
 
-    document.getElementById("titulo-tablero").textContent =
-      sesion.superadmin ? "Hola. Sos superadministrador" : (esProf ? "Hola, " + String(sesion.profesional.nombre).split(" ")[0] : "Hola");
-    document.getElementById("correo-tablero").textContent = "Ingresaste como " + sesion.correo + ".";
+    const nombre = esProf ? String(sesion.profesional.nombre) : sesion.correo;
+    document.getElementById("avatar").textContent = nombre.split(/[\s@.]+/).filter(Boolean).map(x => x[0]).slice(0, 2).join("").toUpperCase();
+    document.getElementById("titulo-tablero").textContent = esProf ? "Hola, " + nombre.split(" ")[0] : "Hola";
+    const rol = sesion.superadmin ? "Superadministrador" : (esAdmin ? "Administrador del hospital" : "Profesional de la red");
+    document.getElementById("rol-tablero").textContent = rol;
+    document.getElementById("correo-tablero").textContent = sesion.correo;
 
     document.getElementById("zona-admin").hidden = !esAdmin;
     document.getElementById("zona-profesional").hidden = !esProf;
+    document.getElementById("sep-prof").hidden = !(esAdmin && esProf);
 
     if (esAdmin) prepararAdmin();
     if (esProf) mostrarProfesional();
     R.mostrarPantalla("tablero");
   }
 
-  // ---------- Administración ----------
+  // =========================================================
+  // Administración
+  // =========================================================
   function prepararAdmin() {
     const sel = document.getElementById("hospital");
     sel.innerHTML = sesion.hospitales.map(h =>
       '<option value="' + R.texto(h.codigo) + '">' + R.texto(h.nombre) + (h.estado !== "Activo" ? " (inactivo)" : "") + "</option>").join("");
     document.getElementById("campo-hospital").hidden = sesion.hospitales.length < 2;
     sel.onchange = () => cargarHospital(sel.value);
+
+    // Pestaña de herramientas: solo superadministradores
+    const tabH = document.getElementById("tab-herramientas");
+    tabH.hidden = !sesion.superadmin;
+    if (sesion.superadmin) {
+      document.getElementById("lista-herramientas").innerHTML = (sesion.herramientas || []).map(h =>
+        '<li><a href="' + R.texto(h.url) + '" target="_blank" rel="noopener">' + R.texto(h.texto) +
+        '<span class="visualmente-oculto"> (se abre en otra pestaña)</span></a></li>').join("");
+    }
+    prepararInvitar();
+    prepararPestanas();
     cargarHospital(sel.value);
   }
 
   async function cargarHospital(codigo) {
+    const h = sesion.hospitales.find(x => x.codigo === codigo) || {};
+    document.getElementById("nombre-hospital-panel").textContent = h.nombre || "";
     ["lista-pendientes", "lista-red", "lista-pedidos"].forEach(id => {
-      document.getElementById(id).innerHTML = '<p class="vacio">Cargando…</p>';
+      document.getElementById(id).innerHTML = '<p class="cargando-texto">Cargando…</p>';
     });
+    document.getElementById("lista-ahora").innerHTML = '<li><span class="texto-ahora">Revisando qué hay pendiente…</span></li>';
     try {
-      const d = await api.panel("hospital", { hospital: codigo });
+      datosHospital = await api.panel("hospital", { hospital: codigo });
+      const d = datosHospital;
+      pintarAhora(d);
+      cifras(d);
       pintarPendientes(d, codigo);
       pintarRed(d, codigo);
       pintarPedidos(d);
-      cifras(d);
-      document.getElementById("t-pendientes").textContent = "Pedidos para sumarse (" + d.pendientes.length + ")";
+      contador("c-revisar", d.pendientes.length, d.pendientes.length > 0);
+      contador("c-red", d.profesionales.length, false);
+      const abiertos = d.pedidos.filter(p => p.estado !== "Cerrado").length;
+      contador("c-pedidos", abiertos, d.pedidos.some(p => p.estado === "Sin asignar"));
       const buscar = document.getElementById("enlace-buscar");
       buscar.href = d.urlBuscar.indexOf("http") === 0 ? d.urlBuscar : "buscar.html?h=" + encodeURIComponent(codigo);
       // Los carteles armados hoy son del Hospital de General Belgrano
@@ -115,27 +149,101 @@
     } catch (e) { avisar(errorAmable(e), "atencion"); }
   }
 
-  // Estado con ícono + palabra + color
-  function insignia(estado) {
-    const clase = "e-" + String(estado || "").toLowerCase().replace(/\s+de\s+validaci[oó]n/, "").replace(/\s+/g, "-");
-    const icono = window.RDP_ICONO ? (RDP_ICONO(estado) || "") : "";
-    return '<span class="insignia ' + clase + '">' + icono + R.texto(estado) + "</span>";
+  function contador(id, n, alerta) {
+    const c = document.getElementById(id);
+    c.textContent = n;
+    c.className = "contador" + (alerta ? " alerta" : "");
   }
 
+  // Lo que tenés que hacer ahora: la próxima acción, siempre visible
+  function pintarAhora(d) {
+    const activos = d.profesionales.filter(p => p.estado === "Activo");
+    const sinAsignar = d.pedidos.filter(p => p.estado === "Sin asignar");
+    const tareas = [];
+    if (d.pendientes.length) {
+      tareas.push(["Verificado", d.pendientes.length === 1 ? "1 profesional espera que verifiques su matrícula." :
+        d.pendientes.length + " profesionales esperan que verifiques su matrícula.", "Revisar ahora", "tab-revisar"]);
+    }
+    if (sinAsignar.length) {
+      tareas.push(["Atencion", sinAsignar.length === 1 ? "1 pedido de un paciente quedó sin profesional." :
+        sinAsignar.length + " pedidos de pacientes quedaron sin profesional.", "Ver pedidos", "tab-pedidos"]);
+    }
+    if (!activos.length) {
+      tareas.push(["Acompañamiento terapéutico", "Todavía no hay profesionales activos. Invitalos a sumarse con el formulario.", "Invitar profesionales", "tab-invitar"]);
+    } else if (!activos.some(p => p.tieneLugar)) {
+      tareas.push(["Esperando", "Nadie tiene lugar esta semana. Los pacientes no van a encontrar a quién elegir.", "Ver profesionales", "tab-red"]);
+    }
+    const lista = document.getElementById("lista-ahora");
+    if (!tareas.length) {
+      lista.innerHTML = '<li class="todo-bien"><span class="texto-ahora"><span class="icono-circulo">' + I("Aceptado") +
+        "</span>Todo al día. No hay nada pendiente en este hospital.</span></li>";
+      return;
+    }
+    lista.innerHTML = tareas.map(t =>
+      '<li><span class="texto-ahora"><span class="icono-circulo">' + I(t[0]) + "</span>" + R.texto(t[1]) + "</span>" +
+      '<button class="boton" type="button" data-ir-pestana="' + t[3] + '">' + R.texto(t[2]) + "</button></li>").join("");
+    lista.querySelectorAll("[data-ir-pestana]").forEach(b => b.addEventListener("click", () => irAPestana(b.dataset.irPestana)));
+  }
+
+  // Cifras: un vistazo, y cada una lleva a su sección
   function cifras(d) {
     const activos = d.profesionales.filter(p => p.estado === "Activo");
     const abiertos = d.pedidos.filter(p => p.estado !== "Cerrado");
     const sinAsignar = d.pedidos.filter(p => p.estado === "Sin asignar");
+    const conLugar = activos.filter(p => p.tieneLugar).length;
     const items = [
-      [d.pendientes.length, "pedidos para sumarse", d.pendientes.length > 0],
-      [activos.length, "profesionales activos", false],
-      [activos.filter(p => p.tieneLugar).length, "con lugar esta semana", activos.length > 0 && !activos.some(p => p.tieneLugar)],
-      [abiertos.length, "pedidos abiertos", false],
-      [sinAsignar.length, "pedidos sin asignar", sinAsignar.length > 0]
+      [d.pendientes.length, "para revisar", "Ver profesionales para revisar", "tab-revisar", d.pendientes.length > 0],
+      [activos.length, "profesionales activos", "Ver la red", "tab-red", false],
+      [conLugar, "con lugar esta semana", "Ver disponibilidad", "tab-red", activos.length > 0 && conLugar === 0],
+      [abiertos.length, "pedidos abiertos", "Ver pedidos", "tab-pedidos", false],
+      [sinAsignar.length, "sin profesional", "Ver pedidos sin asignar", "tab-pedidos", sinAsignar.length > 0]
     ];
-    document.getElementById("cifras").innerHTML = items.map(i =>
-      '<li class="' + (i[2] ? "alerta" : "") + '"><span class="numero">' + i[0] + "</span>" + i[1] +
-      (i[2] ? '<span class="visualmente-oculto"> (requiere atención)</span>' : "") + "</li>").join("");
+    const cont = document.getElementById("cifras");
+    cont.innerHTML = items.map(i =>
+      '<li class="' + (i[4] ? "alerta" : "") + '"><button type="button" data-ir-pestana="' + i[3] + '">' +
+      '<span class="numero">' + i[0] + "</span>" + i[1] +
+      '<span class="pista">' + i[2] + " ›</span>" +
+      (i[4] ? '<span class="visualmente-oculto"> (requiere atención)</span>' : "") + "</button></li>").join("");
+    cont.querySelectorAll("[data-ir-pestana]").forEach(b => b.addEventListener("click", () => irAPestana(b.dataset.irPestana)));
+  }
+
+  // ---------- Pestañas accesibles (flechas, Inicio y Fin) ----------
+  function pestanas() {
+    return Array.from(document.querySelectorAll('.pestanas [role="tab"]')).filter(t => !t.hidden);
+  }
+
+  function irAPestana(id, sinFoco) {
+    pestanas().forEach(t => {
+      const activa = t.id === id;
+      t.setAttribute("aria-selected", activa ? "true" : "false");
+      t.tabIndex = activa ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !activa;
+    });
+    const tab = document.getElementById(id);
+    if (!sinFoco) { tab.focus(); tab.scrollIntoView({ block: "nearest" }); }
+  }
+
+  function prepararPestanas() {
+    pestanas().forEach(t => {
+      t.onclick = () => irAPestana(t.id);
+      t.onkeydown = (e) => {
+        const lista = pestanas();
+        const i = lista.indexOf(t);
+        let j = null;
+        if (e.key === "ArrowRight") j = (i + 1) % lista.length;
+        if (e.key === "ArrowLeft") j = (i - 1 + lista.length) % lista.length;
+        if (e.key === "Home") j = 0;
+        if (e.key === "End") j = lista.length - 1;
+        if (j !== null) { e.preventDefault(); irAPestana(lista[j].id); }
+      };
+    });
+    irAPestana("tab-revisar", true);
+  }
+
+  // ---------- Listas ----------
+  function insignia(estado) {
+    const clase = "e-" + String(estado || "").toLowerCase().replace(/\s+de\s+validaci[oó]n/, "").replace(/\s+/g, "-");
+    return '<span class="insignia ' + clase + '">' + (I(estado) || "") + R.texto(estado) + "</span>";
   }
 
   function datos(pares) {
@@ -146,45 +254,80 @@
     return '<button class="boton ' + (extra || "") + '" type="button" data-accion="' + accion + '">' + R.texto(texto) + "</button>";
   }
 
+  function vacio(icono, titulo, texto, botonTexto, pestana) {
+    return '<div class="vacio-grande"><div class="icono-circulo">' + I(icono) + "</div><h3>" + R.texto(titulo) + "</h3>" +
+      "<p>" + R.texto(texto) + "</p>" +
+      (botonTexto ? '<button class="boton" type="button" data-ir-pestana="' + pestana + '">' + R.texto(botonTexto) + "</button>" : "") +
+      "</div>";
+  }
+
+  function enlazarVacios(cont) {
+    cont.querySelectorAll("[data-ir-pestana]").forEach(b => b.addEventListener("click", () => irAPestana(b.dataset.irPestana)));
+  }
+
+  function articulo(p, contenido) {
+    return '<article class="item" data-id="' + R.texto(p.id) + '" data-nombre="' + R.texto(p.nombre + " · " + p.comoSeMuestra) + '">' + contenido + "</article>";
+  }
+
   function pintarPendientes(d, codigo) {
     const cont = document.getElementById("lista-pendientes");
-    if (!d.pendientes.length) { cont.innerHTML = '<p class="vacio">No hay pedidos para sumarse.</p>'; return; }
-    cont.innerHTML = d.pendientes.map(p =>
-      '<article class="item" data-id="' + R.texto(p.id) + '" data-nombre="' + R.texto(p.nombre + " · " + p.comoSeMuestra) + '">' +
+    if (!d.pendientes.length) {
+      cont.innerHTML = vacio("Aceptado", "No hay profesionales para revisar",
+        "Cuando alguien complete el formulario de alta, lo vas a ver acá para verificar su matrícula.",
+        "Invitar profesionales", "tab-invitar");
+      enlazarVacios(cont);
+      return;
+    }
+    cont.innerHTML = d.pendientes.map(p => articulo(p,
       "<h3>" + R.texto(p.nombre + " · " + p.comoSeMuestra) + " " + insignia(p.validacion) + "</h3>" +
       datos([["DNI", p.dni], ["Matrícula", p.matricula], ["Provincia", p.provincia], ["Correo", p.correo],
-             ["Verificación", p.validacion + (p.validacionFecha ? " (" + R.fechaEnPalabras(p.validacionFecha) + ")" : "")],
              ["Pidió sumarse", R.fechaEnPalabras(p.pedidoEl)]]) +
-      (p.matriculaDigital ? '<p><a href="' + R.texto(p.matriculaDigital) + '" target="_blank" rel="noopener">Ver la captura de su Matrícula Digital</a></p>' : "") +
-      '<div class="acciones-item">' +
-      '<a class="boton secundario" href="https://sisa.msal.gov.ar/sisa/#sisa" target="_blank" rel="noopener">Verificar en REFEPS</a>' +
-      (p.validacion !== "Validado" ? boton("Validado", "validado") + boton("No coincide", "nocoincide", "secundario") : boton("Aprobar en este hospital", "aprobar")) +
-      boton("Rechazar", "rechazar", "secundario") +
-      "</div></article>").join("");
+      (p.matriculaDigital ? '<p><a href="' + R.texto(p.matriculaDigital) + '" target="_blank" rel="noopener">Ver la captura de su Matrícula Digital<span class="visualmente-oculto"> (se abre en otra pestaña)</span></a></p>' : "") +
+      (p.validacion !== "Validado"
+        ? '<p class="bajada"><strong>Paso 1:</strong> buscalo por DNI en la solapa REFEPS. <strong>Paso 2:</strong> marcá el resultado.</p>' +
+          '<div class="acciones-item"><a class="boton secundario" href="https://sisa.msal.gov.ar/sisa/#sisa" target="_blank" rel="noopener">Abrir el buscador del Ministerio<span class="visualmente-oculto"> (se abre en otra pestaña)</span></a>' +
+          boton("Validado", "validado") + boton("No coincide", "nocoincide", "secundario") + "</div>"
+        : '<p class="bajada">La matrícula está validada. Falta aprobarlo en este hospital.</p>' +
+          '<div class="acciones-item">' + boton("Aprobar en este hospital", "aprobar") + boton("Rechazar", "rechazar", "secundario") + "</div>")
+    )).join("");
     enlazar(cont, codigo);
   }
 
   function pintarRed(d, codigo) {
     const cont = document.getElementById("lista-red");
-    if (!d.profesionales.length) { cont.innerHTML = '<p class="vacio">Todavía no hay profesionales en esta red.</p>'; return; }
-    cont.innerHTML = d.profesionales.map(p =>
-      '<article class="item" data-id="' + R.texto(p.id) + '" data-nombre="' + R.texto(p.nombre + " · " + p.comoSeMuestra) + '">' +
+    if (!d.profesionales.length) {
+      cont.innerHTML = vacio("Acompañamiento terapéutico", "Todavía no hay profesionales en esta red",
+        "Compartí el formulario de alta con profesionales de la zona. Después de verificar su matrícula, aparecen acá.",
+        "Invitar profesionales", "tab-invitar");
+      enlazarVacios(cont);
+      return;
+    }
+    cont.innerHTML = d.profesionales.map(p => articulo(p,
       "<h3>" + R.texto(p.nombre + " · " + p.comoSeMuestra) + " " + insignia(p.estado) + "</h3>" +
-      datos([ ["Lugar esta semana", p.tieneLugar ? "Tiene lugar" : "Sin lugar"],
+      datos([["Esta semana", p.tieneLugar ? "Tiene lugar" : "Sin lugar"],
              ["Actualizado", p.lugarActualizado ? R.fechaEnPalabras(p.lugarActualizado) : ""],
-             ["Verificación", p.validacion], ["Correo", p.correo]]) +
+             ["Matrícula", p.validacion], ["Correo", p.correo]]) +
       '<div class="acciones-item">' +
+      (p.tieneLugar ? boton("Marcar sin lugar", "sinlugar", "secundario") : boton("Marcar con lugar", "conlugar")) +
       (p.estado === "Activo" ? boton("Pausar en este hospital", "pausar", "secundario") : boton("Activar en este hospital", "activar")) +
-      (p.tieneLugar ? boton("Marcar sin lugar", "sinlugar", "secundario") : boton("Marcar con lugar", "conlugar", "secundario")) +
-      "</div></article>").join("");
+      "</div>")).join("");
     enlazar(cont, codigo);
   }
 
   function pintarPedidos(d) {
     const cont = document.getElementById("lista-pedidos");
-    if (!d.pedidos.length) { cont.innerHTML = '<p class="vacio">Todavía no hay pedidos de pacientes.</p>'; return; }
-    cont.innerHTML = d.pedidos.map(p =>
-      '<article class="item" data-pedido="' + R.texto(p.id) + '">' +
+    if (!d.pedidos.length) {
+      cont.innerHTML = vacio("Sin asignar", "Todavía no hay pedidos de pacientes",
+        "Cuando un paciente pida un profesional desde el código QR, vas a ver acá en qué estado está.",
+        "Ver el código QR", "tab-invitar");
+      enlazarVacios(cont);
+      return;
+    }
+    // Primero lo que necesita atención
+    const orden = { "Sin asignar": 0, "Reasignando": 1, "Esperando": 2, "Aceptado": 3, "Cerrado": 4 };
+    const lista = d.pedidos.slice().sort((a, b) => (orden[a.estado] ?? 9) - (orden[b.estado] ?? 9));
+    cont.innerHTML = lista.map(p =>
+      '<article class="item' + (p.estado === "Sin asignar" ? " destacado" : "") + '" data-pedido="' + R.texto(p.id) + '">' +
       "<h3>Pedido " + R.texto(p.numero) + " " + insignia(p.estado) + "</h3>" +
       datos([["Paciente", p.paciente], ["Busca", p.tipo], ["Profesional", p.profesional || "Sin asignar"],
              ["Último cambio", R.fechaEnPalabras(p.fecha)]]) +
@@ -204,7 +347,7 @@
       const id = b.closest("[data-id]").dataset.id;
       const nombre = b.closest(".item").dataset.nombre;
       const acciones = {
-        validado: ["validar", { resultado: "Validado" }, "Listo, la matrícula de " + nombre + " quedó validada."],
+        validado: ["validar", { resultado: "Validado" }, "Listo, la matrícula de " + nombre + " quedó validada. Ahora podés aprobarlo."],
         nocoincide: ["validar", { resultado: "No coincide" }, "Listo, le avisamos a " + nombre + " que revise sus datos."],
         aprobar: ["aprobar", {}, "Listo, " + nombre + " ya es parte de la red. Le avisamos por correo."],
         rechazar: ["estadoEnHospital", { estado: "Rechazado" }, "Listo, rechazaste el pedido de " + nombre + "."],
@@ -215,19 +358,50 @@
       };
       const [op, extra, ok] = acciones[b.dataset.accion];
       if (b.dataset.accion === "rechazar" && !confirm("¿Rechazar el pedido de " + nombre + " en este hospital?")) return;
+      if (b.dataset.accion === "pausar" && !confirm("¿Pausar a " + nombre + "? Los pacientes de este hospital no lo van a ver.")) return;
       b.disabled = true;
+      b.textContent = "Guardando…";
       try {
         await api.panel(op, Object.assign({ hospital: codigo, id: id }, extra));
         avisar(ok);
         await cargarHospital(codigo);
-      } catch (e) { avisar(errorAmable(e), "atencion"); b.disabled = false; }
+      } catch (e) { avisar(errorAmable(e), "atencion"); await cargarHospital(codigo); }
     }));
   }
 
-  // ---------- Profesional ----------
+  // ---------- Invitar ----------
+  function prepararInvitar() {
+    const enlace = sesion.formularioAlta || "";
+    const input = document.getElementById("enlace-alta");
+    input.value = enlace;
+    const texto = "Hola. Te invito a sumarte a la Red de Profesionales de salud mental del hospital. " +
+      "Recibís pacientes derivados y verificamos tu matrícula. Se completa en 5 minutos: " + enlace;
+    document.getElementById("whatsapp-alta").href = "https://wa.me/?text=" + encodeURIComponent(texto);
+    document.getElementById("correo-alta").href = "mailto:?subject=" + encodeURIComponent("Sumate a la Red de Profesionales") +
+      "&body=" + encodeURIComponent(texto);
+    document.getElementById("copiar-alta").onclick = async () => {
+      const ok = document.getElementById("copiado");
+      try { await navigator.clipboard.writeText(enlace); ok.textContent = "Listo, copiamos el enlace. Pegalo donde quieras."; }
+      catch (e) { input.select(); ok.textContent = "Seleccionamos el enlace: copialo con Copiar de tu teclado o del menú."; }
+    };
+  }
+
+  // =========================================================
+  // Profesional
+  // =========================================================
   function mostrarProfesional() {
     const p = sesion.profesional;
     const disp = p.disponibilidad;
+
+    // Estado de esta semana, en palabras
+    const respondioSemanal = disp.origen && disp.origen.indexOf("sin respuesta") < 0;
+    document.getElementById("estado-lugar").innerHTML = disp.tieneLugar
+      ? "<strong>Hoy figurás con lugar.</strong> Los pacientes te pueden elegir."
+      : (respondioSemanal ? "<strong>Hoy figurás sin lugar.</strong> No te vamos a mandar pacientes."
+                          : "<strong>Todavía no nos contaste.</strong> Mientras tanto, los pacientes no te ven.");
+    document.getElementById("lugar-si").onclick = () => guardarLugar(true);
+    document.getElementById("lugar-no").onclick = () => guardarLugar(false);
+
     // Opciones con botones grandes (no texto libre)
     document.querySelectorAll(".fila-opciones").forEach(fila => {
       const nombre = fila.dataset.nombre;
@@ -235,23 +409,28 @@
         '<label><input type="radio" name="' + nombre + '" value="' + R.texto(v) + '"' +
         (String(disp[nombre]) === v ? " checked" : "") + "> " + R.texto(v) + "</label>").join("");
     });
-    const radios = document.querySelectorAll("input[name=lugar]");
-    radios.forEach(r => {
-      r.checked = (r.value === "si") === disp.tieneLugar;
-      r.onchange = () => { document.getElementById("detalle-lugar").hidden = !document.querySelector("input[name=lugar][value=si]").checked; };
-    });
-    document.getElementById("detalle-lugar").hidden = !disp.tieneLugar;
-    document.getElementById("disp-actualizada").textContent = disp.actualizado ? "Última actualización: " + R.fechaEnPalabras(disp.actualizado) + "." : "";
+
+    const nuevos = p.pacientes.filter(x => x.enlace);
+    const otros = p.pacientes.filter(x => !x.enlace);
+    document.getElementById("bloque-nuevos").hidden = !nuevos.length;
+    document.getElementById("lista-nuevos").innerHTML = nuevos.map(x =>
+      '<article class="item destacado"><h3>' + R.texto(x.nombre) + " " + insignia(x.estado) + "</h3>" +
+      datos([["Pedido", x.numero], ["Desde", R.fechaEnPalabras(x.fecha)]]) +
+      '<p class="bajada">Si no respondés en 24 horas, se lo pasamos a otro profesional.</p>' +
+      '<div class="acciones-item"><a class="boton" href="' + R.texto(x.enlace) + 'tomo">Lo tomo</a>' +
+      '<a class="boton secundario" href="' + R.texto(x.enlace) + 'no">No puedo, pasalo a otro</a>' +
+      '<a class="boton secundario" href="' + R.texto(x.enlace) + 'colegas">Lo paso a alguien que conozco</a></div></article>').join("");
 
     const cont = document.getElementById("lista-pacientes");
-    cont.innerHTML = p.pacientes.length ? p.pacientes.map(x =>
+    cont.innerHTML = otros.length ? otros.map(x =>
       '<article class="item" data-pedido="' + R.texto(x.id) + '">' +
       "<h3>" + R.texto(x.nombre) + " " + insignia(x.estado) + "</h3>" +
       datos([["Pedido", x.numero], ["WhatsApp", x.whatsapp], ["Último cambio", R.fechaEnPalabras(x.fecha)]]) +
-      '<div class="acciones-item">' +
-      (x.enlace ? '<a class="boton" href="' + R.texto(x.enlace) + 'tomo">Lo tomo</a><a class="boton secundario" href="' + R.texto(x.enlace) + 'no">No puedo, pasalo a otro</a>' : "") +
-      (x.estado === "Aceptado" ? boton("Cerrar pedido", "cerrar-mio", "secundario") : "") +
-      "</div></article>").join("") : '<p class="vacio">Todavía no recibiste pedidos.</p>';
+      (x.estado === "Aceptado" ? '<div class="acciones-item">' + boton("Cerrar pedido", "cerrar-mio", "secundario") + "</div>" : "") +
+      "</article>").join("")
+      : (nuevos.length ? '<p class="vacio">Acá vas a ver a los pacientes que tomaste.</p>'
+        : '<div class="vacio-grande"><div class="icono-circulo">' + I("Psicología") + "</div><h3>Todavía no recibiste pedidos</h3>" +
+          "<p>Cuando un paciente te elija, te avisamos por correo y lo vas a ver acá. Asegurate de contarnos si tenés lugar esta semana.</p></div>");
     cont.querySelectorAll("[data-accion=cerrar-mio]").forEach(b => b.addEventListener("click", async () => {
       if (!confirm("¿Cerrar este pedido? Hacelo cuando ya no necesites los datos del paciente.")) return;
       try { sesion = await api.panel("cerrarMiPedido", { pedido: b.closest("[data-pedido]").dataset.pedido }); mostrarTablero(); avisar("Listo, el pedido quedó cerrado."); }
@@ -259,22 +438,19 @@
     }));
   }
 
-  async function guardarDisponibilidad(ev) {
-    ev.preventDefault();
+  async function guardarLugar(si) {
     const val = n => (document.querySelector("input[name=" + n + "]:checked") || {}).value || "";
-    const lugar = val("lugar");
-    if (!lugar) { avisar("Elegí si tenés lugar o no.", "atencion"); return; }
     try {
       sesion = await api.panel("miDisponibilidad",
-        { tieneLugar: lugar === "si", dias: val("dias"), turnos: val("turnos"), duracion: val("duracion") });
+        { tieneLugar: si, dias: val("dias"), turnos: val("turnos"), duracion: val("duracion") });
       mostrarTablero();
-      avisar(lugar === "si" ? "Listo, guardamos tu disponibilidad. Te vamos a mostrar a pacientes." : "Listo, guardamos que no tenés lugar. No te vamos a mandar pacientes.");
+      avisar(si ? "Listo, figurás con lugar. Los pacientes te pueden elegir." : "Listo, figurás sin lugar. No te vamos a mandar pacientes.");
     } catch (e) { avisar(errorAmable(e), "atencion"); }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-salir]").forEach(b => b.addEventListener("click", salir));
-    document.getElementById("form-disp").addEventListener("submit", guardarDisponibilidad);
+    document.getElementById("form-disp").addEventListener("submit", (e) => { e.preventDefault(); guardarLugar(true); });
     if (api.modoPrueba) {
       document.getElementById("error-ingreso").textContent = "El ingreso no funciona en modo de prueba.";
       return;

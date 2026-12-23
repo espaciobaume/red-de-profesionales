@@ -19,7 +19,7 @@ const PED = () => SpreadsheetApp.openById(PropertiesService.getScriptProperties(
 // Columnas que se agregaron después de crear las planillas
 const COLUMNAS_EXTRA = {
   Pedidos: ["token_profesional", "profesional_anterior"],
-  Profesionales: ["validacion_token", "link_edicion", "matricula_digital"]
+  Profesionales: ["validacion_token", "link_edicion", "matricula_digital", "token_semanal"]
 };
 
 // Superadministradores: ven y administran TODOS los hospitales y profesionales.
@@ -289,6 +289,9 @@ function doGet(e) {
 
   // Links del mail al administrador: validar matrícula y aprobar
   if (["validado", "nocoincide", "aprobar"].indexOf(q.a) >= 0) return validacion_(q);
+
+  // Respuesta a la pregunta semanal "¿Tenés lugar esta semana?" (ver Relojes.gs)
+  if (q.a === "lugar") return respuestaSemanal_(q);
 
   const ss = PED();
   const p = leer_(ss, "Pedidos").find(x => x.token_profesional && x.token_profesional === q.t);

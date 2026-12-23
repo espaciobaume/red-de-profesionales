@@ -89,3 +89,9 @@ Para sumar otro superadministrador, agregá su correo de Google a la lista y pub
 - Servidor: `servidor/Panel.gs` (archivo aparte en el mismo proyecto de Apps Script).
 - Antes de publicar la versión con el panel, ejecutá una vez la función **autorizarPanel** y aceptá el permiso para conectarse a servicios externos: el servidor lo usa para verificar con Google quién ingresa.
 - El secreto del cliente de Google **no se usa**: solo hace falta el ID de cliente, que es público.
+
+## Relojes automáticos (`servidor/Relojes.gs`)
+
+- **Pedidos sin respuesta:** cada 15 minutos, si un profesional no respondió en 24 horas, el pedido pasa solo al siguiente con lugar. Se avisa al paciente ("Seguimos buscando") y a los administradores.
+- **Pregunta semanal:** los lunes a las 9, cada profesional activo recibe "¿Tenés lugar esta semana?" con dos botones. Hasta que responde, figura sin lugar.
+- Se activan una sola vez con la función **activarRelojes**.
