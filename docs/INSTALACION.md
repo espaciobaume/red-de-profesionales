@@ -82,3 +82,10 @@ En **Disponibilidad**, cambiá `No` por `Sí` en `tiene_lugar` (hasta que esté 
 - Cuando esté el panel con ingreso con Google, entra a todos los hospitales y profesionales.
 
 Para sumar otro superadministrador, agregá su correo de Google a la lista y publicá una nueva versión.
+
+## Panel con ingreso con Google
+
+- Página: `panel.html` (también desde "Soy profesional → Ya soy parte: ingresar con Google").
+- Servidor: `servidor/Panel.gs` (archivo aparte en el mismo proyecto de Apps Script).
+- Antes de publicar la versión con el panel, ejecutá una vez la función **autorizarPanel** y aceptá el permiso para conectarse a servicios externos: el servidor lo usa para verificar con Google quién ingresa.
+- El secreto del cliente de Google **no se usa**: solo hace falta el ID de cliente, que es público.

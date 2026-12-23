@@ -140,11 +140,13 @@ function doPost(e) {
       case "profesionales": return json_(apiProfesionales_(d.hospital, d.tipo));
       case "crearPedido": return json_(apiCrearPedido_(d));
       case "estadoPedido": return json_(apiEstadoPedido_(d));
+      case "panel": return json_(panel_(d)); // ver Panel.gs
       default: return json_({ error: "accion-desconocida" });
     }
   } catch (err) {
     Logger.log("Error en doPost: " + err.message); // sin datos personales
-    return json_({ error: err.message === "bloqueado" ? "bloqueado" : "error" });
+    const conocidos = ["bloqueado", "sesion-vencida", "sin-permiso", "sin-validar"];
+    return json_({ error: conocidos.indexOf(err.message) >= 0 ? err.message : "error" });
   }
 }
 
@@ -481,13 +483,10 @@ function validacion_(q) {
   const nombre = p.nombre + " · " + p.como_se_muestra;
   const ahora = new Date();
 
+  const quien = h.mail_admin || SUPERADMINS[0]; // desde el correo no sabemos quién tocó el botón
+
   if (q.a === "validado") {
-    if (p.validacion_estado !== "Validado") {
-      const revalidar = new Date(ahora); revalidar.setMonth(revalidar.getMonth() + Number(config_("revalidar_matricula_meses", 12)));
-      actualizar_(ss, "Profesionales", p._fila, { validacion_estado: "Validado", validacion_motivo: "",
-        validacion_fecha: ahora, validacion_metodo: "Manual (buscador REFEPS)", validado_por: h.mail_admin || SUPERADMINS[0],
-        revalidar_el: revalidar });
-    }
+    marcarValidado_(p, quien);
     return pagina_("Listo, la matrícula quedó validada.",
       "<p>¿Aprobás a <strong>" + esc_(nombre) + "</strong> en la red del " + esc_(h.nombre) + "?</p>" +
       boton_("Sí, aprobar", urlApp_() + "?v=" + q.v + "&h=" + h.codigo + "&a=aprobar") +
@@ -496,35 +495,53 @@ function validacion_(q) {
 
   if (q.a === "aprobar") {
     if (p.validacion_estado !== "Validado") return pagina_("Primero hay que validar la matrícula", "<p>Volvé al correo y tocá Validado.</p>");
-    const ph = leer_(ss, "Profesional_Hospital").find(x => x.mail_profesional === p.mail_google && x.codigo_hospital === h.codigo);
-    if (ph && ph.estado !== "Activo") {
-      actualizar_(ss, "Profesional_Hospital", ph._fila, { estado: "Activo", fecha_decision: ahora, aprobado_por: h.mail_admin || SUPERADMINS[0] });
-      MailApp.sendEmail({
-        to: p.mail_contacto || p.mail_google,
-        subject: "Ya sos parte de la red",
-        htmlBody: plantilla_("¡Te damos la bienvenida a la red del " + h.nombre + ", " + String(p.nombre).split(" ")[0] + "!",
-          "<p>Verificamos tu matrícula y ya sos parte de la red.</p>" +
-          "<p>Los lunes te vamos a preguntar si tenés lugar para pacientes nuevos. Mientras no respondas, no te mandamos pacientes.</p>")
-      });
-    }
+    aprobarEnHospital_(p, h, quien);
     return pagina_("Listo, " + String(p.nombre).split(" ")[0] + " ya es parte de la red.", "<p>Le avisamos por correo electrónico. No tenés que hacer nada más.</p>");
   }
 
   if (q.a === "nocoincide") {
-    actualizar_(ss, "Profesionales", p._fila, { validacion_estado: "No coincide",
-      validacion_motivo: "No figura en REFEPS o los datos no coinciden", validacion_fecha: ahora,
-      validacion_metodo: "Manual (buscador REFEPS)", validado_por: h.mail_admin || SUPERADMINS[0], validacion_token: "" });
-    MailApp.sendEmail({
-      to: p.mail_contacto || p.mail_google,
-      subject: "Revisá los datos de tu matrícula",
-      htmlBody: plantilla_("Hola, " + String(p.nombre).split(" ")[0] + ".",
-        "<p>No pudimos verificar tu matrícula en el registro del Ministerio de Salud (REFEPS).</p>" +
-        "<p>Revisá que tu <strong>DNI</strong>, tu <strong>número de matrícula</strong> y la <strong>provincia</strong> estén bien escritos.</p>" +
-        (p.link_edicion ? boton_("Corregir mis datos", p.link_edicion) : "") +
-        "<p>Si están bien, puede que tu matrícula no esté cargada en REFEPS. En ese caso, consultá en tu colegio profesional.</p>")
-    });
+    marcarNoCoincide_(p, quien);
     return pagina_("Listo, le avisamos que revise sus datos.", "<p>Si los corrige, te llega un correo nuevo para verificar.</p>");
   }
+}
+
+// ---------- Acciones de validación (las usan el correo y el panel) ----------
+function marcarValidado_(p, quien) {
+  if (p.validacion_estado === "Validado") return;
+  const ahora = new Date();
+  const revalidar = new Date(ahora); revalidar.setMonth(revalidar.getMonth() + Number(config_("revalidar_matricula_meses", 12)));
+  actualizar_(RED(), "Profesionales", p._fila, { validacion_estado: "Validado", validacion_motivo: "",
+    validacion_fecha: ahora, validacion_metodo: "Manual (buscador REFEPS)", validado_por: quien, revalidar_el: revalidar });
+  p.validacion_estado = "Validado";
+}
+
+function aprobarEnHospital_(p, h, quien) {
+  const ss = RED();
+  const ph = leer_(ss, "Profesional_Hospital").find(x => x.mail_profesional === p.mail_google && x.codigo_hospital === h.codigo);
+  if (!ph || ph.estado === "Activo") return;
+  actualizar_(ss, "Profesional_Hospital", ph._fila, { estado: "Activo", fecha_decision: new Date(), aprobado_por: quien });
+  MailApp.sendEmail({
+    to: p.mail_contacto || p.mail_google,
+    subject: "Ya sos parte de la red",
+    htmlBody: plantilla_("¡Te damos la bienvenida a la red del " + h.nombre + ", " + String(p.nombre).split(" ")[0] + "!",
+      "<p>Verificamos tu matrícula y ya sos parte de la red.</p>" +
+      "<p>Los lunes te vamos a preguntar si tenés lugar para pacientes nuevos. Mientras no respondas, no te mandamos pacientes.</p>")
+  });
+}
+
+function marcarNoCoincide_(p, quien) {
+  actualizar_(RED(), "Profesionales", p._fila, { validacion_estado: "No coincide",
+    validacion_motivo: "No figura en REFEPS o los datos no coinciden", validacion_fecha: new Date(),
+    validacion_metodo: "Manual (buscador REFEPS)", validado_por: quien, validacion_token: "" });
+  MailApp.sendEmail({
+    to: p.mail_contacto || p.mail_google,
+    subject: "Revisá los datos de tu matrícula",
+    htmlBody: plantilla_("Hola, " + String(p.nombre).split(" ")[0] + ".",
+      "<p>No pudimos verificar tu matrícula en el registro del Ministerio de Salud (REFEPS).</p>" +
+      "<p>Revisá que tu <strong>DNI</strong>, tu <strong>número de matrícula</strong> y la <strong>provincia</strong> estén bien escritos.</p>" +
+      (p.link_edicion ? boton_("Corregir mis datos", p.link_edicion) : "") +
+      "<p>Si están bien, puede que tu matrícula no esté cargada en REFEPS. En ese caso, consultá en tu colegio profesional.</p>")
+  });
 }
 
 // Se corre UNA vez: deja las opciones del formulario solo en español

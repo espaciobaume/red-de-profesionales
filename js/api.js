@@ -56,6 +56,12 @@
       return llamar("crearPedido", datos);
     },
 
+    // Panel: cada llamada lleva el comprobante de Google (id_token)
+    panel(op, datos) {
+      const token = sessionStorage.getItem("rdp_token") || "";
+      return llamar("panel", Object.assign({ op: op, token: token }, datos || {}));
+    },
+
     // Se puede buscar por link secreto (token) o por DNI + número.
     estadoPedido(consulta) {
       if (modoPrueba) {

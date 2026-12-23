@@ -11,7 +11,7 @@ window.RDP_CONFIG = {
   FORM_ALTA_URL: "https://docs.google.com/forms/d/e/1FAIpQLSflKg_FTUn1KZ_S8V8MtxHTQHVySCwP_KmI_N3YDi6-V4gORg/viewform",
 
   // ID de cliente de Google para el botón "Acceder con Google" (Fase 1, paso 3).
-  GOOGLE_CLIENT_ID: "",
+  GOOGLE_CLIENT_ID: "386347368477-mp1hjqgki07h2nl6rj4buh95hb7a6v05.apps.googleusercontent.com",
 
   // Mail de contacto de la red, que aparece en la ayuda.
   // Si queda vacío, la ayuda solo sugiere preguntar en el hospital.

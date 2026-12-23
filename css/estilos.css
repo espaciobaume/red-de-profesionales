@@ -524,3 +524,67 @@ footer.sitio .legal {
 aside.publicidad { margin-top: 2rem; }
 
 aside.publicidad .contenedor { max-width: 72rem; }
+
+/* =========================================================
+   Panel (administradores, superadministradores y profesionales)
+   ========================================================= */
+.panel { max-width: 56rem; }
+select.selector {
+  width: 100%;
+  min-height: 56px;
+  padding: .5rem 1rem;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
+  font: inherit;
+  font-size: 1.1rem;
+  background: var(--fondo);
+  color: var(--texto);
+}
+nav.indice ul { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+nav.indice a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
+
+fieldset.grupo { border: 0; padding: 0; margin: 0 0 1.5rem; }
+fieldset.grupo legend { font-weight: 700; margin-bottom: .5rem; padding: 0; }
+.opcion-radio, .fila-opciones label {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 56px;
+  padding: .5rem 1rem;
+  margin-bottom: .5rem;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+.fila-opciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.fila-opciones label { margin: 0; }
+.opcion-radio input, .fila-opciones input { width: 28px; height: 28px; flex: 0 0 28px; margin: 0; }
+.opcion-radio:has(input:checked), .fila-opciones label:has(input:checked) {
+  border-color: var(--primario);
+  border-width: 3px;
+  background: #e3ebf5;
+  font-weight: 700;
+}
+
+.item {
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.item h3 { margin: 0 0 .5rem; font-size: 1.15rem; color: var(--azul-noche); }
+.item dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0 0 1rem; }
+.item dt { color: var(--texto-suave); }
+.item dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.estado-texto {
+  display: inline-block;
+  padding: .15rem .6rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .95rem;
+}
+.acciones-item { display: flex; flex-wrap: wrap; gap: .5rem; }
+.acciones-item .boton { width: auto; margin: 0; min-height: 48px; padding: .6rem 1.1rem; font-size: 1rem; }
+.vacio { color: var(--texto-suave); }
+.boton-google { min-height: 48px; margin: 1rem 0; }

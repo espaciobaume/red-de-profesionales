@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar · Red de Profesionales</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#principal">Ir al contenido</a>
+
+  <header class="sitio">
+    <div class="interior">
+      <a class="marca-sitio" href="index.html">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <rect width="36" height="36" rx="9" fill="#1d4e89"/>
+          <circle cx="11" cy="12" r="4" fill="#fff"/><circle cx="25" cy="12" r="4" fill="#fff"/><circle cx="18" cy="25" r="4" fill="#fff"/>
+          <path d="M11 12L18 25L25 12" stroke="#fff" stroke-width="2" fill="none"/>
+        </svg>
+        Red de Profesionales
+      </a>
+      <nav class="accesos" aria-label="Accesos principales">
+        <ul>
+          <li><a href="buscar.html">Buscar un profesional</a></li>
+          <li><a href="pedido.html">Ver mi pedido</a></li>
+          <li><a href="profesional.html">Soy profesional</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor panel">
+    <!-- Mensajes de confirmación y errores: el lector de pantalla los anuncia -->
+    <div id="aviso-panel" class="aviso" role="status" hidden></div>
+
+    <section id="ingresar" data-pantalla>
+      <h1>Ingresar a la red</h1>
+      <p>Para profesionales de la red y administradores de hospitales.</p>
+      <p>Ingresá con la misma cuenta de Google que usaste en el formulario.</p>
+      <div id="boton-google" class="boton-google"></div>
+      <p class="error-campo" id="error-ingreso" role="alert"></p>
+    </section>
+
+    <section id="cargando" data-pantalla hidden>
+      <h1>Un momento…</h1>
+      <p>Estamos buscando tus datos.</p>
+    </section>
+
+    <section id="sin-acceso" data-pantalla hidden>
+      <h1 id="titulo-sin-acceso">No encontramos tu cuenta en la red</h1>
+      <p id="texto-sin-acceso"></p>
+      <a class="boton" href="profesional.html">Ir a "Soy profesional"</a>
+      <button class="boton secundario" type="button" data-salir>Ingresar con otra cuenta</button>
+    </section>
+
+    <section id="tablero" data-pantalla hidden>
+      <h1 id="titulo-tablero">Hola</h1>
+      <p class="bajada" id="correo-tablero"></p>
+
+      <!-- Administración: administradores y superadministradores -->
+      <div id="zona-admin" hidden>
+        <div class="campo" id="campo-hospital">
+          <label for="hospital">Hospital</label>
+          <select id="hospital" class="selector"></select>
+        </div>
+
+        <nav class="indice" aria-label="Secciones del panel">
+          <ul>
+            <li><a href="#sec-pendientes">Pedidos para sumarse</a></li>
+            <li><a href="#sec-profesionales">Profesionales</a></li>
+            <li><a href="#sec-pedidos">Pedidos de pacientes</a></li>
+            <li><a href="#sec-qr">Código QR</a></li>
+          </ul>
+        </nav>
+
+        <section id="sec-pendientes" aria-labelledby="t-pendientes">
+          <h2 id="t-pendientes">Pedidos para sumarse</h2>
+          <div id="lista-pendientes"></div>
+        </section>
+
+        <section id="sec-profesionales" aria-labelledby="t-profesionales">
+          <h2 id="t-profesionales">Profesionales</h2>
+          <div id="lista-red"></div>
+        </section>
+
+        <section id="sec-pedidos" aria-labelledby="t-pedidos">
+          <h2 id="t-pedidos">Pedidos de pacientes</h2>
+          <div id="lista-pedidos"></div>
+        </section>
+
+        <section id="sec-qr" aria-labelledby="t-qr">
+          <h2 id="t-qr">Código QR</h2>
+          <p>El código lleva a la búsqueda de profesionales de este hospital.</p>
+          <p><a id="enlace-buscar" href="#">Abrir la búsqueda de este hospital</a></p>
+          <a class="boton secundario" id="cartel-a4" href="carteles/a4.html">Abrir el cartel A4 para imprimir</a>
+          <a class="boton secundario" id="cartel-chico" href="carteles/chico.html">Abrir el cartel chico para imprimir</a>
+        </section>
+      </div>
+
+      <!-- Profesional -->
+      <div id="zona-profesional" hidden>
+        <section aria-labelledby="t-disp">
+          <h2 id="t-disp">Mi disponibilidad</h2>
+          <form id="form-disp" novalidate>
+            <fieldset class="grupo">
+              <legend>¿Tenés lugar para pacientes nuevos?</legend>
+              <label class="opcion-radio"><input type="radio" name="lugar" value="si"> Sí, tengo lugar</label>
+              <label class="opcion-radio"><input type="radio" name="lugar" value="no"> No, no tengo lugar</label>
+            </fieldset>
+            <div id="detalle-lugar" hidden>
+              <fieldset class="grupo">
+                <legend>¿Cuántos días por semana?</legend>
+                <div class="fila-opciones" data-nombre="dias" data-valores="1,2,3,4,5"></div>
+              </fieldset>
+              <fieldset class="grupo">
+                <legend>¿Cuántos turnos libres por semana?</legend>
+                <div class="fila-opciones" data-nombre="turnos" data-valores="1,2,3,4,5 o más"></div>
+              </fieldset>
+              <fieldset class="grupo">
+                <legend>¿Cuánto dura cada turno?</legend>
+                <div class="fila-opciones" data-nombre="duracion" data-valores="30 minutos,45 minutos,1 hora"></div>
+              </fieldset>
+            </div>
+            <button class="boton" type="submit">Guardar</button>
+            <p class="bajada" id="disp-actualizada"></p>
+          </form>
+        </section>
+
+        <section aria-labelledby="t-pacientes">
+          <h2 id="t-pacientes">Mis pacientes</h2>
+          <div id="lista-pacientes"></div>
+        </section>
+      </div>
+
+      <button class="boton secundario" type="button" data-salir>Salir</button>
+    </section>
+
+    <details class="ayuda">
+      <summary>¿Necesitás ayuda?</summary>
+      <div class="contenido">
+        <p>Si sos profesional y todavía no completaste el formulario, andá a "Soy profesional" y tocá "Quiero sumarme a la red".</p>
+        <p>Si ya lo completaste, esperá el correo de bienvenida: llega cuando verificamos tu matrícula.</p>
+        <p data-mail-ayuda></p>
+      </div>
+    </details>
+  </main>
+
+  <div data-publicidad></div>
+
+  <footer class="sitio">
+    <div class="interior">
+      <div>
+        <h2>Para pacientes</h2>
+        <ul>
+          <li><a href="buscar.html">Buscar un profesional</a></li>
+          <li><a href="pedido.html">Ver cómo va mi pedido</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Para profesionales</h2>
+        <ul>
+          <li><a href="profesional.html">Sumarme a la red</a></li>
+          <li><a href="profesional.html">Ingresar</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>La red</h2>
+        <p>Conecta al hospital con profesionales de salud mental de la zona.</p>
+        <p>No cobramos por paciente derivado.</p>
+      </div>
+      <p class="legal">Esta red no reemplaza la atención de urgencia. Ante una emergencia, llamá al 107 o acercate a la guardia del hospital.</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/comun.js"></script>
+  <script src="js/panel.js"></script>
+  <!-- Botón "Acceder con Google": este script de Google solo se carga en esta página -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+</html>

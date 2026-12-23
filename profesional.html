@@ -38,7 +38,7 @@
       <span class="detalle">Completás un formulario corto. Lleva unos 5 minutos.</span>
     </a>
 
-    <a class="opcion" id="ingresar" href="#">
+    <a class="opcion" id="ingresar" href="panel.html">
       <span class="titulo">Ya soy parte: ingresar con Google</span>
       <span class="detalle">Usá el mismo correo de Google con el que completaste el formulario.</span>
     </a>
@@ -105,12 +105,6 @@
         pronto.textContent = "El formulario para sumarse va a estar disponible muy pronto.";
       });
 
-      // El ingreso con Google se conecta en el próximo paso.
-      ingresar.addEventListener("click", function (e) {
-        e.preventDefault();
-        pronto.hidden = false;
-        pronto.textContent = "El ingreso con Google va a estar disponible muy pronto.";
-      });
     });
   </script>
 </body>
