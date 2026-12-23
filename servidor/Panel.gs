@@ -115,6 +115,11 @@ function panel_(d) {
       return { ok: true };
     }
 
+    // ----- Publicidad (solo superadministrador, ver Publicidad.gs) -----
+    case "banners": exigirSuperadmin_(rol); return bannersAdmin_();
+    case "guardarBanner": exigirSuperadmin_(rol); return guardarBanner_(d, quien);
+    case "activarBanner": exigirSuperadmin_(rol); return activarBanner_(d.id, d.activa);
+
     // ----- Profesional -----
     case "miDisponibilidad": {
       if (!rol.profesional) throw new Error("sin-permiso");

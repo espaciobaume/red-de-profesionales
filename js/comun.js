@@ -26,19 +26,34 @@
     });
   }
 
-  // Banner de publicidad fijo al pie (no flotante).
-  // Fase 1: solo un aviso propio, sin imágenes de terceros ni scripts que rastreen.
-  // Las páginas del paciente NO llevan este bloque.
-  function publicidad() {
+  // Banner de publicidad fijo al pie (no flotante), rotulado "Publicidad".
+  // Solo banners propios de comerciantes: imagen guardada en Drive, sin scripts de terceros.
+  // Las páginas del paciente NO tienen este bloque.
+  async function publicidad() {
     const lugar = document.querySelector("[data-publicidad]");
     if (!lugar) return;
-    lugar.innerHTML =
-      '<aside class="publicidad" aria-label="Publicidad">' +
-      '<div class="contenedor">' +
-      '<span class="rotulo">Publicidad</span>' +
-      '<p>¿Querés anunciar tu curso, consultorio o servicio para profesionales de la salud? ' +
-      'Pronto vas a poder hacerlo acá.</p>' +
-      "</div></aside>";
+    const pagina = lugar.getAttribute("data-publicidad") || "inicio";
+    const propio = '<p class="aviso-propio">¿Tenés un curso, un consultorio para alquilar o un servicio para profesionales de la salud? ' +
+      '<a href="anunciar.html">Anunciá en la red</a>.</p>';
+    const armar = (contenido) =>
+      '<aside class="publicidad" aria-labelledby="rotulo-publicidad">' +
+      '<div class="contenedor"><p class="rotulo" id="rotulo-publicidad">Publicidad</p>' + contenido + "</div></aside>";
+
+    lugar.innerHTML = armar('<div class="banner banner-vacio"></div>'); // reserva el lugar: la página no salta
+    let banners = [];
+    try { banners = await window.RDP_API.banners(pagina); } catch (e) { banners = []; }
+    if (!banners || !banners.length) { lugar.innerHTML = armar(propio); return; }
+
+    const b = banners[Math.floor(Math.random() * banners.length)];
+    lugar.innerHTML = armar(
+      '<a class="banner" href="' + texto(b.link) + '" target="_blank" rel="noopener sponsored" data-banner="' + texto(b.id) + '">' +
+      '<img src="' + texto(b.imagen) + '" alt="' + texto(b.alt) + '" loading="lazy">' +
+      (b.texto ? '<span class="banner-texto">' + texto(b.texto) + "</span>" : "") +
+      '<span class="banner-anunciante">' + texto(b.anunciante) + ' <span class="visualmente-oculto">(se abre en otra pestaña)</span></span>' +
+      "</a>" +
+      '<p class="aviso-propio"><a href="anunciar.html">¿Querés anunciar acá?</a></p>');
+    const enlace = lugar.querySelector("[data-banner]");
+    enlace.addEventListener("click", () => window.RDP_API.clicBanner(b.id));
   }
 
   // Lee un parámetro de la dirección (por ejemplo ?h=belgrano)
@@ -86,8 +101,20 @@
   }
   window.RDP.iconos = iconos;
 
+  // Página de privacidad: responsable y contacto, si están configurados
+  function datosResponsable() {
+    const r = document.querySelector("[data-responsable]");
+    if (r && cfg.RESPONSABLE_DATOS) r.textContent = cfg.RESPONSABLE_DATOS;
+    const c = document.querySelector("[data-contacto-privacidad]");
+    if (c && cfg.CONTACTO_PRIVACIDAD) {
+      c.innerHTML = 'Para cualquier consulta sobre tus datos, escribinos a <a href="mailto:' + texto(cfg.CONTACTO_PRIVACIDAD) + '">' +
+        texto(cfg.CONTACTO_PRIVACIDAD) + "</a>.";
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     iconos();
+    datosResponsable();
     avisoModoPrueba();
     completarAyuda();
     publicidad();

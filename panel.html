@@ -90,6 +90,7 @@
           <button role="tab" id="tab-red" aria-controls="sec-profesionales" aria-selected="false" tabindex="-1">Profesionales <span class="contador" id="c-red">0</span></button>
           <button role="tab" id="tab-pedidos" aria-controls="sec-pedidos" aria-selected="false" tabindex="-1">Pedidos <span class="contador" id="c-pedidos">0</span></button>
           <button role="tab" id="tab-invitar" aria-controls="sec-invitar" aria-selected="false" tabindex="-1">Invitar y QR</button>
+          <button role="tab" id="tab-publicidad" aria-controls="sec-publicidad" aria-selected="false" tabindex="-1" hidden>Publicidad <span class="contador" id="c-publicidad">0</span></button>
           <button role="tab" id="tab-herramientas" aria-controls="sec-herramientas" aria-selected="false" tabindex="-1" hidden>Herramientas</button>
         </div>
 
@@ -130,6 +131,95 @@
             <a class="boton" id="cartel-a4" href="carteles/a4.html">Abrir el cartel A4 para imprimir</a>
             <a class="boton secundario" id="cartel-chico" href="carteles/chico.html">Abrir el cartel chico</a>
           </div>
+        </section>
+
+        <section id="sec-publicidad" role="tabpanel" aria-labelledby="tab-publicidad" tabindex="0" hidden>
+          <div class="fila-titulo">
+            <h2 class="titulo-seccion">Banners de comerciantes</h2>
+            <button class="boton boton-chico" type="button" id="nuevo-banner">Nuevo banner</button>
+          </div>
+          <p class="bajada">Se muestran al pie del inicio, de "Soy profesional" y del panel. Nunca en las páginas del paciente. Los comerciantes te escriben desde <a href="anunciar.html">Anunciar en la red</a>.</p>
+
+          <form id="form-banner" class="editor" novalidate hidden aria-labelledby="t-editor">
+            <h3 id="t-editor">Nuevo banner</h3>
+            <div class="errores-resumen" id="errores-banner" tabindex="-1" hidden>
+              <h2 id="titulo-errores-banner">Falta completar</h2>
+              <ul id="lista-errores-banner"></ul>
+            </div>
+            <input type="hidden" id="b-id">
+            <div class="dos-columnas">
+              <div>
+                <div class="campo">
+                  <label for="b-anunciante">Anunciante</label>
+                  <input type="text" id="b-anunciante">
+                </div>
+                <div class="campo">
+                  <label for="b-contacto">Contacto del anunciante</label>
+                  <span class="ayuda-campo" id="h-b-contacto">Solo lo ves vos. WhatsApp o correo.</span>
+                  <input type="text" id="b-contacto" aria-describedby="h-b-contacto">
+                </div>
+                <div class="campo">
+                  <label for="b-rubro">Rubro</label>
+                  <select id="b-rubro" class="selector" aria-describedby="h-b-rubro"></select>
+                  <span class="ayuda-campo" id="h-b-rubro"></span>
+                </div>
+                <div class="campo">
+                  <label for="b-imagen">Imagen</label>
+                  <span class="ayuda-campo" id="h-b-imagen">PNG o JPG horizontal, idealmente 1200 × 300, de menos de 1,5 MB y sin animaciones. Se guarda en tu Drive.</span>
+                  <input type="file" id="b-imagen" accept="image/png,image/jpeg,image/webp" aria-describedby="h-b-imagen">
+                </div>
+                <div class="campo">
+                  <label for="b-alt">Texto alternativo de la imagen</label>
+                  <span class="ayuda-campo" id="h-b-alt">Lo que leen los lectores de pantalla. Contá qué dice el aviso. Ejemplo: "Curso de terapia cognitiva, inscripción abierta hasta marzo".</span>
+                  <input type="text" id="b-alt" maxlength="160" aria-describedby="h-b-alt">
+                </div>
+                <div class="campo">
+                  <label for="b-texto">Frase debajo de la imagen (opcional)</label>
+                  <input type="text" id="b-texto" maxlength="140">
+                </div>
+                <div class="campo">
+                  <label for="b-link">Enlace al que lleva</label>
+                  <span class="ayuda-campo" id="h-b-link">Tiene que empezar con https://. Puede ser una web, un Instagram o un WhatsApp (https://wa.me/549...).</span>
+                  <input type="url" id="b-link" aria-describedby="h-b-link">
+                </div>
+              </div>
+              <div>
+                <fieldset class="grupo">
+                  <legend>¿Dónde se muestra?</legend>
+                  <label class="opcion-radio"><input type="checkbox" name="b-pag" value="inicio" checked> Inicio</label>
+                  <label class="opcion-radio"><input type="checkbox" name="b-pag" value="profesional" checked> Soy profesional</label>
+                  <label class="opcion-radio"><input type="checkbox" name="b-pag" value="panel" checked> Panel de profesionales</label>
+                </fieldset>
+                <div class="fila-fechas">
+                  <div class="campo"><label for="b-desde">Desde</label><input type="date" id="b-desde" class="selector"></div>
+                  <div class="campo"><label for="b-hasta">Hasta</label><input type="date" id="b-hasta" class="selector"></div>
+                </div>
+                <div class="campo">
+                  <label for="b-precio">Precio acordado (en pesos)</label>
+                  <input type="text" id="b-precio" inputmode="numeric">
+                </div>
+                <div class="campo">
+                  <label for="b-pago">Pago</label>
+                  <select id="b-pago" class="selector">
+                    <option>Pendiente</option><option>Pagado</option><option>Bonificado</option>
+                  </select>
+                </div>
+                <div class="campo">
+                  <label for="b-linkpago">Link de pago de Mercado Pago (opcional)</label>
+                  <span class="ayuda-campo" id="h-b-linkpago">Crealo en Mercado Pago → Cobrar → Link de pago, y pegalo acá para tenerlo a mano.</span>
+                  <input type="url" id="b-linkpago" aria-describedby="h-b-linkpago">
+                </div>
+                <h4 class="vista-previa-titulo">Así se va a ver</h4>
+                <div class="vista-previa" id="b-vista"></div>
+              </div>
+            </div>
+            <div class="acciones-item">
+              <button class="boton" type="submit" id="b-guardar">Guardar y publicar</button>
+              <button class="boton secundario" type="button" id="b-cancelar">Cancelar</button>
+            </div>
+          </form>
+
+          <div id="lista-banners"></div>
         </section>
 
         <section id="sec-herramientas" role="tabpanel" aria-labelledby="tab-herramientas" tabindex="0" hidden>
@@ -194,7 +284,7 @@
     </details>
   </main>
 
-  <div data-publicidad></div>
+  <div data-publicidad="panel"></div>
 
   <footer class="sitio">
     <div class="interior">
@@ -216,6 +306,11 @@
         <h2>La red</h2>
         <p>Conecta al hospital con profesionales de salud mental de la zona.</p>
         <p>No cobramos por paciente derivado.</p>
+        <ul>
+          <li><a href="terminos.html">Términos y condiciones</a></li>
+          <li><a href="privacidad.html">Privacidad</a></li>
+          <li><a href="anunciar.html">Anunciar en la red</a></li>
+        </ul>
       </div>
       <p class="legal">Esta red no reemplaza la atención de urgencia. Ante una emergencia, llamá al 107 o acercate a la guardia del hospital.</p>
     </div>

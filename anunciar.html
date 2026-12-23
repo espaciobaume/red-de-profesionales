@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anunciar en la red · Red de Profesionales</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#principal">Ir al contenido</a>
+
+  <header class="sitio">
+    <div class="interior">
+      <a class="marca-sitio" href="index.html">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <rect width="36" height="36" rx="9" fill="#1d4e89"/>
+          <circle cx="11" cy="12" r="4" fill="#fff"/><circle cx="25" cy="12" r="4" fill="#fff"/><circle cx="18" cy="25" r="4" fill="#fff"/>
+          <path d="M11 12L18 25L25 12" stroke="#fff" stroke-width="2" fill="none"/>
+        </svg>
+        Red de Profesionales
+      </a>
+      <nav class="accesos" aria-label="Accesos principales">
+        <ul>
+          <li><a href="buscar.html">Buscar un profesional</a></li>
+          <li><a href="pedido.html">Ver mi pedido</a></li>
+          <li><a href="profesional.html">Soy profesional</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor texto-legal">
+    <a class="volver" href="index.html">‹ Volver al inicio</a>
+    <h1>Anunciá en la red</h1>
+    <p class="bajada">Llegá a psicólogos, psiquiatras y otros profesionales de la salud de la zona.</p>
+
+    <h2>Dónde aparece tu aviso</h2>
+    <ul>
+      <li>En el inicio de la red, en la página para profesionales y en el panel de los profesionales.</li>
+      <li>Siempre al pie, marcado con la palabra "Publicidad". No se mueve, no tiene sonido y no tapa nada.</li>
+      <li>Nunca en las páginas donde un paciente deja sus datos o mira su pedido.</li>
+    </ul>
+
+    <h2>Qué podés anunciar</h2>
+    <ul>
+      <li>Formación y cursos.</li>
+      <li>Insumos para consultorio.</li>
+      <li>Software de gestión.</li>
+      <li>Consultorios en alquiler.</li>
+      <li>Colegios y asociaciones profesionales.</li>
+    </ul>
+    <p><strong>No aceptamos:</strong> medicamentos, tratamientos milagrosos, suplementos con promesas de salud, apuestas, alcohol, créditos rápidos ni nada que vaya contra la ética profesional.</p>
+
+    <h2>Qué necesitás</h2>
+    <ul>
+      <li>Una imagen horizontal, idealmente de 1200 × 300 píxeles, en PNG o JPG, sin animaciones.</li>
+      <li>Una frase corta que describa tu aviso, para quienes usan lectores de pantalla.</li>
+      <li>El enlace a tu web, tu Instagram o tu WhatsApp.</li>
+    </ul>
+    <p>Te contamos cuántas personas tocaron tu aviso. El precio y las fechas los acordamos por mensaje.</p>
+
+    <h2 id="t-contacto">Quiero anunciar</h2>
+    <form id="form-anunciar" novalidate aria-labelledby="t-contacto">
+      <div class="campo">
+        <label for="a-nombre">Tu nombre o el de tu comercio</label>
+        <input type="text" id="a-nombre" autocomplete="organization" aria-describedby="e-a-nombre">
+        <span class="error-campo" id="e-a-nombre"></span>
+      </div>
+      <div class="campo">
+        <label for="a-rubro">Rubro</label>
+        <select id="a-rubro" class="selector">
+          <option>Formación y cursos</option>
+          <option>Insumos para consultorio</option>
+          <option>Software de gestión</option>
+          <option>Consultorios en alquiler</option>
+          <option>Colegios y asociaciones profesionales</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="a-contacto">¿Cómo te contactamos?</label>
+        <span class="ayuda-campo" id="h-a-contacto">Tu WhatsApp o tu correo electrónico.</span>
+        <input type="text" id="a-contacto" autocomplete="email" aria-describedby="h-a-contacto e-a-contacto">
+        <span class="error-campo" id="e-a-contacto"></span>
+      </div>
+      <div class="campo">
+        <label for="a-mensaje">Contanos qué querés anunciar (opcional)</label>
+        <textarea id="a-mensaje" rows="4" maxlength="1500"></textarea>
+      </div>
+      <!-- Campo trampa para robots: las personas no lo ven -->
+      <div class="visualmente-oculto" aria-hidden="true">
+        <label for="a-sitio">No completar</label>
+        <input type="text" id="a-sitio" tabindex="-1" autocomplete="off">
+      </div>
+      <button class="boton" type="submit" id="a-enviar">Enviar</button>
+      <p class="error-campo" id="e-a-envio" role="alert"></p>
+    </form>
+    <div class="aviso ok" id="a-listo" role="status" hidden>
+      <h2>Listo, recibimos tu mensaje.</h2>
+      <p>Te vamos a contactar en los próximos días.</p>
+    </div>
+
+  </main>
+
+
+  <footer class="sitio">
+    <div class="interior">
+      <div>
+        <h2>Para pacientes</h2>
+        <ul>
+          <li><a href="buscar.html">Buscar un profesional</a></li>
+          <li><a href="pedido.html">Ver cómo va mi pedido</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Para profesionales</h2>
+        <ul>
+          <li><a href="profesional.html">Sumarme a la red</a></li>
+          <li><a href="profesional.html">Ingresar</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>La red</h2>
+        <p>Conecta al hospital con profesionales de salud mental de la zona.</p>
+        <p>No cobramos por paciente derivado.</p>
+        <ul>
+          <li><a href="terminos.html">Términos y condiciones</a></li>
+          <li><a href="privacidad.html">Privacidad</a></li>
+          <li><a href="anunciar.html">Anunciar en la red</a></li>
+        </ul>
+      </div>
+      <p class="legal">Esta red no reemplaza la atención de urgencia. Ante una emergencia, llamá al 107 o acercate a la guardia del hospital.</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/iconos.js"></script>
+  <script src="js/comun.js"></script>
+  <script>
+    // Formulario "Quiero anunciar": manda un correo a quien administra la red
+    document.getElementById("form-anunciar").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var nombre = document.getElementById("a-nombre"), contacto = document.getElementById("a-contacto");
+      var en = document.getElementById("e-a-nombre"), ec = document.getElementById("e-a-contacto");
+      en.textContent = nombre.value.trim() ? "" : "Falta tu nombre o el de tu comercio.";
+      ec.textContent = contacto.value.trim() ? "" : "Falta cómo contactarte: tu WhatsApp o tu correo.";
+      [nombre, contacto].forEach(function (c) { if (c.value.trim()) c.removeAttribute("aria-invalid"); else c.setAttribute("aria-invalid", "true"); });
+      if (!nombre.value.trim()) { nombre.focus(); return; }
+      if (!contacto.value.trim()) { contacto.focus(); return; }
+      var boton = document.getElementById("a-enviar");
+      boton.disabled = true; boton.textContent = "Enviando…";
+      try {
+        await window.RDP_API.contactoPublicidad({
+          nombre: nombre.value, contacto: contacto.value, rubro: document.getElementById("a-rubro").value,
+          mensaje: document.getElementById("a-mensaje").value, sitioWeb: document.getElementById("a-sitio").value
+        });
+        document.getElementById("form-anunciar").hidden = true;
+        var listo = document.getElementById("a-listo");
+        listo.hidden = false; listo.setAttribute("tabindex", "-1"); listo.focus();
+      } catch (err) {
+        document.getElementById("e-a-envio").textContent = "No pudimos enviarlo. Revisá tu conexión y probá de nuevo. Lo que escribiste sigue ahí.";
+        boton.disabled = false; boton.textContent = "Enviar";
+      }
+    });
+  </script>
+</body>
+</html>

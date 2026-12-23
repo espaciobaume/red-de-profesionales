@@ -56,6 +56,23 @@
       return llamar("crearPedido", datos);
     },
 
+    // Banners propios de una página (inicio, profesional, panel). Nunca en páginas del paciente.
+    banners(pagina) {
+      if (modoPrueba) return Promise.resolve([]);
+      return llamar("banners", { pagina: pagina });
+    },
+
+    // Cuenta un clic sin esperar respuesta (no guarda nada de la persona)
+    clicBanner(id) {
+      if (modoPrueba || !navigator.sendBeacon) return;
+      navigator.sendBeacon(cfg.API_URL, new Blob([JSON.stringify({ accion: "clicBanner", id: id })], { type: "text/plain" }));
+    },
+
+    contactoPublicidad(datos) {
+      if (modoPrueba) return Promise.resolve({ ok: true });
+      return llamar("contactoPublicidad", datos);
+    },
+
     // Panel: cada llamada lleva el comprobante de Google (id_token)
     panel(op, datos) {
       const token = sessionStorage.getItem("rdp_token") || "";

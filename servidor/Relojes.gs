@@ -8,17 +8,23 @@
      "¿Tenés lugar para pacientes nuevos esta semana?" con dos botones.
      Hasta que responde, queda "sin lugar", así ningún paciente ve a alguien completo.
 
+   - borrarDatosVencidos (todos los días a las 3): borra nombre, DNI, WhatsApp y correo
+     de los pacientes cuyos pedidos están cerrados hace más de 180 días
+     (se cambia en Configuracion → borrar_datos_pedido_dias). Queda solo la estadística.
+
    Se activan UNA vez con la función activarRelojes().
    ========================================================= */
 
 function activarRelojes() {
   ScriptApp.getProjectTriggers()
-    .filter(t => ["revisarVencidos", "preguntaSemanal"].indexOf(t.getHandlerFunction()) >= 0)
+    .filter(t => ["revisarVencidos", "preguntaSemanal", "borrarDatosVencidos"].indexOf(t.getHandlerFunction()) >= 0)
     .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger("borrarDatosVencidos").timeBased().everyDays(1).atHour(3)
+    .inTimezone("America/Argentina/Buenos_Aires").create();
   ScriptApp.newTrigger("revisarVencidos").timeBased().everyMinutes(15).create();
   ScriptApp.newTrigger("preguntaSemanal").timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY)
     .atHour(Number(config_("envio_semanal_hora", 9))).inTimezone("America/Argentina/Buenos_Aires").create();
-  Logger.log("Relojes activados: pedidos vencidos cada 15 minutos y pregunta semanal los lunes.");
+  Logger.log("Relojes activados: pedidos vencidos cada 15 minutos, pregunta semanal los lunes y borrado de datos todos los días.");
 }
 
 // ---------------------------------------------------------
@@ -95,4 +101,22 @@ function respuestaSemanal_(q) {
   return pagina_(si ? "Gracias. Esta semana te vamos a mostrar a los pacientes." : "Gracias. Esta semana no te vamos a mandar pacientes.",
     "<p>No tenés que hacer nada más.</p>" +
     "<p>¿Te equivocaste? <a href='" + otra + "'>" + (si ? "Cambiar a: no tengo lugar" : "Cambiar a: sí tengo lugar") + "</a></p>");
+}
+
+// ---------------------------------------------------------
+// Borrado de datos de pacientes (política de privacidad)
+// ---------------------------------------------------------
+function borrarDatosVencidos() {
+  const dias = Number(config_("borrar_datos_pedido_dias", 180));
+  const limite = new Date(Date.now() - dias * 86400000);
+  const ss = PED();
+  let n = 0;
+  leer_(ss, "Pedidos").forEach(p => {
+    if (p.estado === "Cerrado" && p.ultimo_cambio && new Date(p.ultimo_cambio) < limite && p.dni !== "") {
+      actualizar_(ss, "Pedidos", p._fila, { nombre: "Datos borrados", dni: "", whatsapp: "", mail: "",
+        link_secreto: "", token_profesional: "", borrar_el: new Date() });
+      n++;
+    }
+  });
+  if (n) Logger.log("Pedidos con datos borrados: " + n);
 }

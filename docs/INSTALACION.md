@@ -95,3 +95,17 @@ Para sumar otro superadministrador, agregá su correo de Google a la lista y pub
 - **Pedidos sin respuesta:** cada 15 minutos, si un profesional no respondió en 24 horas, el pedido pasa solo al siguiente con lugar. Se avisa al paciente ("Seguimos buscando") y a los administradores.
 - **Pregunta semanal:** los lunes a las 9, cada profesional activo recibe "¿Tenés lugar esta semana?" con dos botones. Hasta que responde, figura sin lugar.
 - Se activan una sola vez con la función **activarRelojes**.
+
+## Publicidad de comerciantes (`servidor/Publicidad.gs`)
+
+- Solo el superadministrador administra banners, desde el panel → pestaña **Publicidad**: cargar la imagen (se guarda en Drive, en "07 Publicidad"), texto alternativo, enlace, rubro, páginas, fechas, precio, estado del pago y link de pago de Mercado Pago.
+- Se muestran al pie de Inicio, "Soy profesional" y el panel. Nunca en la búsqueda ni en el seguimiento del paciente.
+- Se cuentan los clics, sin datos de quien hace clic.
+- Los comercios piden anunciar desde `anunciar.html`; el pedido llega por correo a los superadministradores.
+
+## Términos y privacidad
+
+- `terminos.html` y `privacidad.html`, enlazadas desde el pie de todas las páginas.
+- Completar en `js/config.js`: `RESPONSABLE_DATOS` (nombre de la persona responsable de la base) y `CONTACTO_PRIVACIDAD` (correo para consultas de privacidad).
+- El borrado automático de datos de pacientes (180 días después del cierre) lo hace `borrarDatosVencidos` en Relojes.gs.
+- Conviene que un abogado revise ambas páginas antes de lanzar.

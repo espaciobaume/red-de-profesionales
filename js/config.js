@@ -17,6 +17,10 @@ window.RDP_CONFIG = {
   // Si queda vacío, la ayuda solo sugiere preguntar en el hospital.
   MAIL_AYUDA: "",
 
+  // Responsable de la base de datos (aparece en la página de privacidad)
+  RESPONSABLE_DATOS: "",
+  CONTACTO_PRIVACIDAD: "",
+
   // Hospital que se usa si alguien entra sin el código del QR.
   HOSPITAL_POR_DEFECTO: "belgrano"
 };

@@ -109,9 +109,11 @@
     document.getElementById("campo-hospital").hidden = sesion.hospitales.length < 2;
     sel.onchange = () => cargarHospital(sel.value);
 
-    // Pestaña de herramientas: solo superadministradores
+    // Pestañas de publicidad y herramientas: solo superadministradores
     const tabH = document.getElementById("tab-herramientas");
     tabH.hidden = !sesion.superadmin;
+    document.getElementById("tab-publicidad").hidden = !sesion.superadmin;
+    if (sesion.superadmin) prepararPublicidad();
     if (sesion.superadmin) {
       document.getElementById("lista-herramientas").innerHTML = (sesion.herramientas || []).map(h =>
         '<li><a href="' + R.texto(h.url) + '" target="_blank" rel="noopener">' + R.texto(h.texto) +
@@ -384,6 +386,162 @@
       try { await navigator.clipboard.writeText(enlace); ok.textContent = "Listo, copiamos el enlace. Pegalo donde quieras."; }
       catch (e) { input.select(); ok.textContent = "Seleccionamos el enlace: copialo con Copiar de tu teclado o del menú."; }
     };
+  }
+
+  // =========================================================
+  // Publicidad (solo superadministrador)
+  // =========================================================
+  let pub = null;          // { rubros, prohibidos, banners }
+  let imagenNueva = null;  // { base64, tipo, url } de la imagen elegida en el editor
+
+  async function prepararPublicidad() {
+    document.getElementById("nuevo-banner").onclick = () => abrirEditor(null);
+    document.getElementById("b-cancelar").onclick = cerrarEditor;
+    document.getElementById("form-banner").onsubmit = guardarBanner;
+    document.getElementById("b-imagen").onchange = leerImagen;
+    ["b-anunciante", "b-alt", "b-texto"].forEach(id => document.getElementById(id).oninput = vistaPrevia);
+    await cargarBanners();
+  }
+
+  async function cargarBanners() {
+    const cont = document.getElementById("lista-banners");
+    cont.innerHTML = '<p class="cargando-texto">Cargando banners…</p>';
+    try {
+      pub = await api.panel("banners");
+      pintarBanners();
+    } catch (e) { cont.innerHTML = ""; avisar(errorAmable(e), "atencion"); }
+  }
+
+  function pintarBanners() {
+    const sel = document.getElementById("b-rubro");
+    sel.innerHTML = pub.rubros.map(r => "<option>" + R.texto(r) + "</option>").join("");
+    document.getElementById("h-b-rubro").textContent = "No se aceptan: " + pub.prohibidos.join(", ").toLowerCase() + ".";
+    const activos = pub.banners.filter(b => b.estado === "Activo").length;
+    contador("c-publicidad", activos, false);
+
+    const cont = document.getElementById("lista-banners");
+    if (!pub.banners.length) {
+      cont.innerHTML = '<div class="vacio-grande"><div class="icono-circulo">' + I("Gratis") + "</div>" +
+        "<h3>Todavía no hay banners</h3><p>Cuando un comercio quiera anunciar, cargá su banner acá. Mientras tanto, al pie se muestra una invitación a anunciar.</p>" +
+        '<button class="boton" type="button" id="primer-banner">Cargar el primer banner</button></div>';
+      document.getElementById("primer-banner").onclick = () => abrirEditor(null);
+      return;
+    }
+    const nombres = { inicio: "Inicio", profesional: "Soy profesional", panel: "Panel" };
+    cont.innerHTML = pub.banners.map(b =>
+      '<article class="item" data-banner="' + R.texto(b.id) + '"><div class="banner-admin">' +
+      '<img src="' + R.texto(b.imagen) + '" alt="' + R.texto(b.alt) + '">' +
+      "<div><h3>" + R.texto(b.anunciante) + " " + insignia(b.estado) + "</h3>" +
+      datos([["Rubro", b.rubro], ["Se muestra en", b.paginas.map(x => nombres[x] || x).join(", ")],
+             ["Fechas", (b.desde ? R.fechaEnPalabras(b.desde) : "sin inicio") + " al " + (b.hasta ? R.fechaEnPalabras(b.hasta) : "sin fin")],
+             ["Clics", String(b.clics)], ["Precio", b.precio ? "$" + b.precio : ""], ["Pago", b.estadoPago], ["Contacto", b.contacto]]) +
+      '<div class="acciones-item">' + boton("Editar", "editar") +
+      (b.activa ? boton("Pausar", "pausar-banner", "secundario") : boton("Activar", "activar-banner", "secundario")) +
+      (b.linkPago ? '<a class="boton secundario" href="' + R.texto(b.linkPago) + '" target="_blank" rel="noopener">Abrir link de pago</a>' : "") +
+      "</div></div></div></article>").join("");
+    cont.querySelectorAll("[data-accion]").forEach(btn => btn.addEventListener("click", async () => {
+      const id = btn.closest("[data-banner]").dataset.banner;
+      const b = pub.banners.find(x => x.id === id);
+      if (btn.dataset.accion === "editar") { abrirEditor(b); return; }
+      const activa = btn.dataset.accion === "activar-banner";
+      btn.disabled = true;
+      try {
+        pub = await api.panel("activarBanner", { id: id, activa: activa });
+        pintarBanners();
+        avisar(activa ? "Listo, el banner de " + b.anunciante + " está activo." : "Listo, el banner de " + b.anunciante + " quedó en pausa.");
+      } catch (e) { avisar(errorAmable(e), "atencion"); btn.disabled = false; }
+    }));
+  }
+
+  function abrirEditor(b) {
+    const f = document.getElementById("form-banner");
+    f.hidden = false;
+    imagenNueva = null;
+    document.getElementById("t-editor").textContent = b ? "Editar el banner de " + b.anunciante : "Nuevo banner";
+    document.getElementById("errores-banner").hidden = true;
+    const v = (id, x) => { document.getElementById(id).value = x || ""; };
+    v("b-id", b && b.id); v("b-anunciante", b && b.anunciante); v("b-contacto", b && b.contacto);
+    v("b-alt", b && b.alt); v("b-texto", b && b.texto); v("b-link", b && b.link);
+    v("b-desde", b && b.desde); v("b-hasta", b && b.hasta); v("b-precio", b && b.precio); v("b-linkpago", b && b.linkPago);
+    document.getElementById("b-imagen").value = "";
+    if (b) { document.getElementById("b-rubro").value = b.rubro; document.getElementById("b-pago").value = b.estadoPago; }
+    document.querySelectorAll("input[name=b-pag]").forEach(c => { c.checked = b ? b.paginas.indexOf(c.value) >= 0 : true; });
+    f.dataset.imagenActual = b ? b.imagen : "";
+    vistaPrevia();
+    document.getElementById("b-anunciante").focus();
+  }
+
+  function cerrarEditor() {
+    document.getElementById("form-banner").hidden = true;
+    document.getElementById("nuevo-banner").focus();
+  }
+
+  function leerImagen() {
+    const archivo = this.files && this.files[0];
+    if (!archivo) { imagenNueva = null; vistaPrevia(); return; }
+    if (archivo.size > 1.5 * 1024 * 1024) {
+      avisar("La imagen pesa más de 1,5 MB. Achicala y probá de nuevo.", "atencion");
+      this.value = ""; return;
+    }
+    const lector = new FileReader();
+    lector.onload = () => {
+      const url = String(lector.result);
+      imagenNueva = { url: url, base64: url.split(",")[1], tipo: archivo.type };
+      vistaPrevia();
+    };
+    lector.readAsDataURL(archivo);
+  }
+
+  function vistaPrevia() {
+    const img = imagenNueva ? imagenNueva.url : document.getElementById("form-banner").dataset.imagenActual;
+    const texto = document.getElementById("b-texto").value;
+    const anunciante = document.getElementById("b-anunciante").value || "Anunciante";
+    document.getElementById("b-vista").innerHTML =
+      '<p class="rotulo">Publicidad</p><div class="banner">' +
+      (img ? '<img src="' + R.texto(img) + '" alt="' + R.texto(document.getElementById("b-alt").value) + '">' : '<p class="vacio">Todavía no elegiste una imagen.</p>') +
+      (texto ? '<span class="banner-texto">' + R.texto(texto) + "</span>" : "") +
+      '<span class="banner-anunciante">' + R.texto(anunciante) + "</span></div>";
+  }
+
+  async function guardarBanner(ev) {
+    ev.preventDefault();
+    const val = id => document.getElementById(id).value.trim();
+    const banner = {
+      id: val("b-id"), anunciante: val("b-anunciante"), contacto: val("b-contacto"), rubro: val("b-rubro"),
+      alt: val("b-alt"), texto: val("b-texto"), link: val("b-link"),
+      paginas: Array.from(document.querySelectorAll("input[name=b-pag]:checked")).map(c => c.value),
+      desde: val("b-desde"), hasta: val("b-hasta"), precio: val("b-precio"), estadoPago: val("b-pago"), linkPago: val("b-linkpago"),
+      imagen: document.getElementById("form-banner").dataset.imagenActual || ""
+    };
+    if (imagenNueva) { banner.imagenBase64 = imagenNueva.base64; banner.imagenTipo = imagenNueva.tipo; }
+
+    // Revisión antes de enviar (con enlaces a cada campo)
+    const faltan = [];
+    if (!banner.anunciante) faltan.push(["b-anunciante", "Falta el nombre del anunciante."]);
+    if (!banner.imagen && !banner.imagenBase64) faltan.push(["b-imagen", "Falta elegir la imagen."]);
+    if (!banner.alt) faltan.push(["b-alt", "Falta el texto alternativo: contá qué dice la imagen."]);
+    if (!/^https:\/\//.test(banner.link)) faltan.push(["b-link", "El enlace tiene que empezar con https://."]);
+    if (!banner.paginas.length) faltan.push(["b-desde", "Elegí al menos una página donde mostrarlo."]);
+    if (banner.desde && banner.hasta && banner.hasta < banner.desde) faltan.push(["b-hasta", "La fecha de fin es anterior a la de inicio."]);
+    const resumen = document.getElementById("errores-banner");
+    if (faltan.length) {
+      document.getElementById("lista-errores-banner").innerHTML = faltan.map(f =>
+        '<li><a href="#' + f[0] + '">' + R.texto(f[1]) + "</a></li>").join("");
+      resumen.hidden = false; resumen.focus();
+      return;
+    }
+    resumen.hidden = true;
+    const boton = document.getElementById("b-guardar");
+    boton.disabled = true; boton.textContent = "Guardando…";
+    try {
+      pub = await api.panel("guardarBanner", { banner: banner });
+      pintarBanners();
+      document.getElementById("form-banner").hidden = true;
+      avisar("Listo, el banner de " + banner.anunciante + " quedó guardado. Ya se muestra en las páginas elegidas, dentro de las fechas.");
+    } catch (e) {
+      if (String(e.message).indexOf("faltan: ") === 0) avisar("Falta completar: " + e.message.slice(8) + ".", "atencion");
+      else avisar(errorAmable(e), "atencion");
+    } finally { boton.disabled = false; boton.textContent = "Guardar y publicar"; }
   }
 
   // =========================================================

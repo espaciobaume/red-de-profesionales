@@ -19,7 +19,8 @@ const PED = () => SpreadsheetApp.openById(PropertiesService.getScriptProperties(
 // Columnas que se agregaron después de crear las planillas
 const COLUMNAS_EXTRA = {
   Pedidos: ["token_profesional", "profesional_anterior"],
-  Profesionales: ["validacion_token", "link_edicion", "matricula_digital", "token_semanal"]
+  Profesionales: ["validacion_token", "link_edicion", "matricula_digital", "token_semanal"],
+  Publicidad: ["contacto", "precio_ars", "estado_pago", "link_pago", "clics", "actualizado"]
 };
 
 // Superadministradores: ven y administran TODOS los hospitales y profesionales.
@@ -141,12 +142,16 @@ function doPost(e) {
       case "crearPedido": return json_(apiCrearPedido_(d));
       case "estadoPedido": return json_(apiEstadoPedido_(d));
       case "panel": return json_(panel_(d)); // ver Panel.gs
+      case "banners": return json_(apiBanners_(d.pagina)); // ver Publicidad.gs
+      case "clicBanner": return json_(apiClicBanner_(d.id));
+      case "contactoPublicidad": return json_(apiContactoPublicidad_(d));
       default: return json_({ error: "accion-desconocida" });
     }
   } catch (err) {
     Logger.log("Error en doPost: " + err.message); // sin datos personales
-    const conocidos = ["bloqueado", "sesion-vencida", "sin-permiso", "sin-validar"];
-    return json_({ error: conocidos.indexOf(err.message) >= 0 ? err.message : "error" });
+    const conocidos = ["bloqueado", "sesion-vencida", "sin-permiso", "sin-validar", "datos-incompletos"];
+    const m = String(err.message || "");
+    return json_({ error: conocidos.indexOf(m) >= 0 || m.indexOf("faltan: ") === 0 ? m : "error" });
   }
 }
 
